@@ -1,6 +1,6 @@
-# Guida a Termometri BLE per Windows
+# Guida a Termometri BLE 2.3.0 per Windows
 
-[Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.3.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 

@@ -1,13 +1,13 @@
 """Compila Termometri BLE come eseguibile grafico Windows x64."""
 
-from importlib.metadata import distribution
-from pathlib import Path
 import platform
 import shutil
 import struct
 import subprocess
 import sys
 import tomllib
+from importlib.metadata import distribution
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -18,7 +18,7 @@ NAME = f"Termometri-BLE-{VERSION}-Windows-x64"
 
 
 def write_icon(target):
-    from PySide6.QtCore import QByteArray, QBuffer, QIODevice
+    from PySide6.QtCore import QBuffer, QByteArray, QIODevice
     from PySide6.QtWidgets import QApplication
 
     sys.path.insert(0, str(ROOT))
@@ -122,6 +122,31 @@ def main():
         or struct.calcsize("P") != 8
     ):
         raise SystemExit("Compilazione prevista su Windows x64 con Python x64.")
+    # Ferma la compilazione prima di incorporare guide di una versione diversa.
+    if not (ROOT / "tests/test_release_version.py").is_file():
+        raise SystemExit("Manca il controllo delle versioni di pubblicazione.")
+    checked = subprocess.run(
+        [
+            sys.executable,
+            "-X",
+            "utf8",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-p",
+            "test_release_version.py",
+            "-q",
+        ],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        encoding="utf-8",
+        creationflags=subprocess.CREATE_NO_WINDOW,
+    )
+    if checked.returncode:
+        raise SystemExit(checked.stderr or checked.stdout or "Controllo della versione fallito.")
     WORK.mkdir(exist_ok=True, parents=True)
     OUT.mkdir(exist_ok=True)
     import tempfile

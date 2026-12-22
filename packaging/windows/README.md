@@ -1,4 +1,4 @@
-# Compilare e verificare l’eseguibile Windows
+# Termometri BLE 2.3.0 · Compilare e verificare l’eseguibile Windows
 
 La [release 2.3.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) contiene l’applicazione pronta all’uso. Queste istruzioni servono per ricostruirla dai sorgenti con Windows x64, Python 3.13 x64 e uv.
 
@@ -12,7 +12,7 @@ uv sync --frozen --group build
 .\.venv\Scripts\python.exe packaging\windows\build.py
 ```
 
-La versione è letta da `pyproject.toml`. Il programma di compilazione richiama PyInstaller in modalità grafica a file singolo, genera l’icona e le informazioni di versione, raccoglie i componenti nativi e include la guida. Trovi l’eseguibile e le licenze dei componenti in `dist`. I file intermedi rimangono in `build`.
+La versione è letta da `pyproject.toml`. Prima di compilare, il controllo `tests/test_release_version.py` verifica che versione del programma, dipendenze bloccate, intestazioni, collegamenti di release e nomi dei file da scaricare concordino. Nel confronto delle verifiche, aggiungi i risultati della nuova versione e conserva le prove precedenti nello storico. Il programma di compilazione richiama PyInstaller in modalità grafica a file singolo, genera l’icona e le informazioni di versione, raccoglie i componenti nativi e include la guida. Trovi l’eseguibile e le licenze dei componenti in `dist`. I file intermedi rimangono in `build`.
 
 ## Verifiche dell’eseguibile
 

@@ -1,6 +1,24 @@
-# Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.3.0 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-## Metodo e piano
+[Release 2.3.0 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+
+## Verifiche della versione 2.3.0
+
+La novità principale è la gestione degli aggiornamenti su Windows. L’app controlla le release stabili all’avvio e anche da **Strumenti → Cerca aggiornamenti…**. Attende la conferma prima di scaricare il nuovo eseguibile.
+
+| Controllo | Esito |
+|---|---|
+| Aggiornamento completo | Una versione di prova con il controllo automatico ha rilevato la 2.3.0 su GitHub. Dopo la conferma simulata ha scaricato la release pubblica, sostituito l’EXE e riavviato l’app mantenendo percorso, database e preferenze. La pulizia dei file temporanei è stata verificata. |
+| Integrità | Il client verifica firma del manifesto, nome, versione, dimensione e SHA-256 dell’eseguibile. I test rifiutano dati alterati e trasferimenti incompleti. Il certificato Authenticode del progetto è autoemesso e Windows può mostrare un avviso. |
+| Ripristino | Il test di uscita anticipata della nuova versione verifica che la precedente torni al suo posto. Il download annullato lascia l’installazione invariata. |
+| Avvio e Bluetooth | La copia scaricata ha superato la prova isolata di interfaccia, archivio SQLite, CSV, QR, guida locale e ricezione Bluetooth reale. |
+| Registro dopo l’aggiornamento | Su tre termometri, 1.000 nuovi campioni recuperati senza conflitti. Tutte le 104.394 osservazioni della copia di riferimento erano ancora presenti, insieme alle preferenze e agli intervalli degli orari. |
+
+La release è stata pubblicata dopo 151 test automatici. Le sezioni storiche in fondo alla pagina documentano le verifiche delle versioni precedenti.
+
+**Primo aggiornamento.** Chi utilizza una versione precedente alla 2.3.0 deve scaricare una volta il nuovo EXE. Gli aggiornamenti successivi richiedono soltanto la conferma nell’app.
+
+## Metodo di verifica
 
 1. Ricostruire i percorsi effettivi dall'APK, dalle schermate Android e dai pacchetti acquisiti. Separare le voci presenti nelle risorse dai controlli realmente utilizzabili per ciascun modello.
 2. Unificare nome, soglie, batteria e orologio. Verificare notifiche con interruttori indipendenti e transizioni reali del livello, comprese batteria sconosciuta, ripristino e riavvio.
@@ -37,7 +55,7 @@ Il controllo di parità riguarda le funzioni del client. Quando un servizio dipe
 | Annunci Bluetooth | Ricezione reale TP350S e TP351S, indirizzo e modello verificati. Umidità e temperatura incluse |
 | Connessioni GATT | C2 osservato nelle connessioni reali. Il test di trasferimento alterna notifica e risposta allo storico. Il segnale diretto privo di RSSI non viene presentato come dBm |
 | Download incrementale | Il cursore segue lo storico del termometro. La ricezione del PC non fa saltare minuti. Verifiche su tre sensori al riavvio |
-| Aggiornamento grafici | Conservato il comportamento del client Windows. La richiesta dell'utente esclude l'adozione del timer Android a dieci minuti |
+| Aggiornamento grafici | Conservato il comportamento del client Windows. Il grafico segue le nuove misure e si ridisegna comunque ogni 15 secondi |
 | Registro e orari | Avvio automatico, recupero dopo assenza, orari verificati per intervallo, variazioni nel minuto, dati precedenti e copie locali conservati |
 | Interpolazione | Solo per la vista di dettaglio, opzionale e riconoscibile. Non aggiunge misure a registro, estremi o avvisi. Limite Windows di un’ora |
 | Indice di calore e comfort | Formula e campi verificati con esempi. Fascia di comfort Windows 40–60 %, senza attribuire al produttore soglie non verificate |
@@ -70,11 +88,11 @@ Il controllo di parità riguarda le funzioni del client. Quando un servizio dipe
 
 Le fonti di prova locali sono l'APK Android 4.6 build 96, le schermate XML della prova su Android 35, le analisi REA, i pacchetti Bluetooth raccolti il 21 dicembre e i test riproducibili in `tests/`. I file dei sensori e dell'APK rimangono separati dal repository. Il sito ufficiale offre [assistenza](https://temppro.com/pages/faq), [registrazione](https://temppro.com/pages/product-registration) e [informazioni su TP371](https://temppro.com/products/tp371-wifi-hygrometer-thermometer).
 
-## Verifica della versione in esecuzione
+## Verifiche storiche della serie 2.2
 
-Il 22 dicembre la versione 2.2 ha superato 134 test. Al riavvio ha importato altri 17 campioni per ognuno dei tre dispositivi, senza lacune o conflitti nel trasferimento. Il confronto con la copia precedente ha ritrovato tutte le 97.448 osservazioni. Controllo di integrità SQLite riuscito.
+Il collaudo della versione 2.2 comprendeva 134 test superati. Al riavvio ha importato altri 17 campioni per ognuno dei tre dispositivi, senza lacune o conflitti nel trasferimento. Il confronto con la copia precedente ha ritrovato tutte le 97.448 osservazioni. Controllo di integrità SQLite riuscito.
 
-## Riscontro dell’orologio e dell’allineamento nella 2.2.1
+### Orologio e allineamento nella versione 2.2.1
 
 Il 22 dicembre 2026 Windows ha riportato 206 ms di scarto. Le tre richieste di invio dell'ora hanno ricevuto risposta. Le interrogazioni al secondo hanno osservato tre avanzamenti consecutivi al secondo 00 per ciascun termometro. La risposta Bluetooth non consente di leggere le cifre sul display fisico.
 
