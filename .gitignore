@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+*.log
+*.db*
+*.sqlite*
+*.csv
+*.apk
+*.png
+.multiverse/
+.ruff_cache/
+*.ini
+*.eml
+*.zip
+.env
+.env.*
+!docs/termometri-ble.png

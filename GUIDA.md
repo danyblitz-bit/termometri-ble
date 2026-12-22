@@ -1,0 +1,123 @@
+# Guida a Termometri BLE per Windows
+
+[Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+
+Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
+
+## Avvisi e sensori
+
+Il pulsante **Nome e avvisi** raccoglie nome, soglie, stato della batteria, suono e orologio del sensore selezionato. Il comando **Messaggi** nella barra principale mostra il registro delle notifiche, anche quando Windows ne impedisce la visualizzazione. Fai doppio clic su una notifica per aprire il sensore.
+
+- **Avvisi dell’app** controlla le soglie di temperatura e umidità. Ciascun valore avvisa una volta fuori intervallo. Il rientro, inclusa l'uguaglianza con il limite, riattiva solo quella misura. Le soglie vuote sono facoltative e disattivate. Il cambio di unità mantiene i limiti impostati.
+- **Avvisa se la batteria è scarica** è indipendente e attivo di default. I livelli Bluetooth 0, 1 e 2 indicano rispettivamente carica bassa, media e alta. Una carica sconosciuta non viene considerata né bassa né prova di sostituzione. L'avviso compare una volta per episodio e resta nella cronologia. Il pulsante di prova non registra misure né falsi eventi. Il suono aggiuntivo dell'app e le impostazioni di notifica di Windows si regolano separatamente.
+- **Avvisa dopo 3 minuti senza segnale** è facoltativo e si attiva dopo la prima ricezione in diretta.
+- Il cicalino è disabilitato sui TP350S e TP351S, come nell'originale. Nessuna lettura delle soglie è necessaria su questi apparecchi. Quando un modello consente questa funzione, il pannello usa gli stessi quattro campi e richiede lettura, conferma e verifica.
+- **Strumenti → Importa da TempPro Sensor** legge CSV prodotto dall'app, archivi Wi-Fi ZIP con canali 73 e 75 e copie SQLite di TempPro con DeviceBean e HumitureBean. Per il CSV e lo ZIP indica il dispositivo di origine e verifica sempre l'intervallo. Quando il file non contiene un identificativo non è possibile dedurlo dai valori. Importare una copia Android completa e coerente. Le righe di riempimento sono escluse. Le importazioni non scatenano avvisi retroattivi.
+- I modelli Wi-Fi TP361, TP371 e TP371S possono essere letti attraverso annunci compatibili quando trasmettono in Bluetooth. Il servizio remoto del produttore richiede un account associato a un dispositivo. La sincronizzazione remota diretta non è attiva. Le eventuali sorgenti locali generiche configurate nelle versioni precedenti hanno una voce separata.
+
+## Sincronizzazione e strumenti
+
+La prima lettura richiede fino a 28.800 campioni. Ai successivi avvii o con **Scarica storico**, l’app chiede i minuti passati dall’ultima registrazione scaricata per quel termometro. Usa il secondo verificato quando disponibile. Le letture in diretta non fanno avanzare questo riferimento. Se il registro è già aggiornato, il download viene evitato. Le verifiche periodiche del secondo continuano a confrontare due letture complete. Durante una connessione GATT, le notifiche istantanee del termometro entrano nello stesso registro con l’ora di ricezione. La scritta **GATT** indica la provenienza di una misura senza potenza del segnale.
+
+Accanto all’ultima lettura compare l’indice di calore. La regola adottata usa la temperatura misurata sotto 80 °F, la [regressione di Rothfusz](https://www.weather.gov/ctp/heat) tra 80 e 112 °F e indica un valore non disponibile oltre tale intervallo. La fascia di comfort scelta va dal 40 al 60 % di umidità relativa, estremi inclusi.
+
+### Strumenti
+
+- In **Nome e avvisi**, seleziona l'invio dell'ora e salva. L'app attende che Windows confermi una sincronizzazione recente con uno scarto entro 250 ms, quindi invia una volta l'ora locale in formato 24 ore. Puoi annullare una richiesta in attesa o consultarne l'esito nello stesso pannello. Dopo l'invio il programma ricontrolla il secondo di avanzamento della memoria, conservando gli intervalli precedenti.
+- **Esporta…** permette di scegliere uno o più registri e giorni interi inclusi. Al minuto mantiene le osservazioni e gli orari. Gli intervalli maggiori raggruppano i minuti dal principio del periodo, separatamente per dispositivo fisico, con medie dei valori di riferimento e minimi e massimi osservati. Per inviare serve un server SMTP con TLS o STARTTLS e autenticazione. Verifica il destinatario prima di confermare. La password non viene salvata. La modalità **Formato TempPro** salva la prima misura di ogni intervallo in quattro colonne secondo l'unità scelta. Produce un file per termometro, raccolti in uno ZIP sul disco oppure allegati individualmente per email. Per importare i file di uno ZIP creato dal client Windows, estrai i singoli CSV. L'importazione ZIP diretta è dedicata al diverso formato interno del produttore.
+- **Interpola i vuoti fino a un’ora** mostra nel grafico di dettaglio un tratteggio tra due osservazioni con almeno un minuto intero mancante e distanza massima di 60 minuti. Al passaggio del mouse i valori stimati sono indicati come interpolati. La funzione parte disattivata ed è solo grafica. Registro, CSV, estremi e avvisi usano le misure ricevute.
+- **Tema** offre Chiaro, Scuro e Automatico. Automatico segue Windows.
+- **Aggiungi da QR** legge l’indirizzo Bluetooth del termometro da un’immagine, dalla fotocamera o dal testo incollato. Attende un annuncio corrispondente prima di collegarsi e conserva la richiesta anche al riavvio. Non apre URL.
+
+### Compatibilità
+
+Oltre ai due modelli provati fisicamente, il lettore riconosce annunci C2 compatibili di TP349, TP357, TP357S, TP358, TP358S, TP359, TP359S, TP393, TP397 e TP59. Il download sulle ulteriori varianti S richiede lo stesso servizio GATT e formato storico. Queste estensioni sono state provate con pacchetti sintetici.
+
+La compatibilità aggiuntiva delle stazioni con più canali e dei formati di rete è provata con casi sintetici ricostruiti dall'APK. Consulta [le evidenze per funzione](VERIFICA_FUNZIONI.md).
+
+## Uso
+
+- Avvia **Termometri BLE** dalla cartella del progetto o dal collegamento che hai creato. A ogni avvio l’app aggiorna automaticamente lo storico dei termometri già sincronizzati, uno alla volta. La barra in basso mostra l’avanzamento e poi il totale dei dispositivi aggiornati e delle nuove misure. Puoi cambiare termometro, consultare i grafici o ridurre la finestra mentre scarica. Ripristinare la finestra non ripete la sincronizzazione.
+- Confronta temperatura e umidità con il display del termometro. Se due dispositivi indicano valori simili, avvicina un termometro al PC e controlla su quale scheda il segnale diventa più forte. Un valore in dBm più vicino a zero indica un segnale più forte. Il segnale da solo non identifica con certezza la stanza.
+- Seleziona un sensore. Fai clic sul nome in alto oppure sul nome nella scheda selezionata. Scrivi il nuovo nome e premi **Invio** per salvarlo oppure **Esc** per annullare. Se lasci il campo con il mouse il nome viene salvato. Per ripristinare il nome originale, svuota il campo e premi Invio. Il nome rimane sul PC.
+- Con **Nome e avvisi** puoi anche regolare le soglie. Una soglia vuota è disattivata. Le soglie usano l'unità scelta nella finestra. L’app segnala il superamento delle soglie nella finestra, con un suono e con una richiesta di notifica a Windows. Le impostazioni di Windows possono silenziare suono e notifica.
+- Se un termometro è fuori portata o il collegamento Bluetooth si interrompe durante la sincronizzazione iniziale, l’app prosegue con gli altri. Lascia aperta la finestra, anche ridotta a icona. Al primo nuovo segnale valido di quel termometro, l’app recupera automaticamente lo storico appena finisce l’eventuale trasferimento in corso. I sensori già aggiornati non vengono interrogati di nuovo.
+- La barra inferiore indica i codici dei termometri in attesa. Se il segnale torna ma la connessione continua a fallire, i nuovi tentativi vengono distanziati e avvengono solo quando arrivano altri segnali validi. Errori di formato e di salvataggio vengono segnalati separatamente. Puoi usare **Scarica storico** per aggiornare un singolo dispositivo o per includere un nuovo termometro negli avvii successivi. La sola rilevazione di un segnale nelle vicinanze non avvia connessioni con dispositivi sconosciuti.
+- Scegli **Tutto**, uno degli intervalli recenti oppure **Scegli data…** per aprire il calendario. I numeri grandi si riferiscono all’ultima lettura. Grafici, minimi e massimi riguardano il periodo scelto. Passa il puntatore sulla curva per leggere ora e valore.
+- Il grafico usa un solo registro cronologico, incluse le variazioni durante lo stesso minuto. Oltre 60 giorni mostra l’intervallo fra minimo e massimo di ogni giornata. Puoi scegliere 1, 3 o 5 anni e **Tutto** per l’intero periodo disponibile. Un giorno senza dati resta vuoto.
+- **Esporta…** propone inizialmente tutto il registro selezionato, con una riga per minuto. Il valore di riferimento è l’ultima lettura con ora di ricezione nota, quando disponibile. Le colonne aggiuntive conservano gli estremi, il numero di osservazioni e il dettaglio dei valori nel minuto. Il segno `~` indica un orario stimato. Si usano ora locale con scostamento UTC, °C, separatore punto e virgola e decimali con virgola.
+- Puoi ridurre la finestra a icona. Chiudendo l’app, spegnendo il PC o mandandolo in sospensione interrompi la raccolta in diretta. Al successivo avvio il download può colmare il vuoto finché le misure sono disponibili sul dispositivo.
+
+## Gestione, lingua e assistenza
+
+- **Strumenti → Gestisci termometri** permette di rimuovere un sensore dalla raccolta senza perdere le misure e di ripristinarlo anche dopo la chiusura dell’app.
+- **Registro → Azzera vista** nasconde i minuti precedenti anche nelle esportazioni. **Ripristina tutto lo storico** li rende nuovamente disponibili. Non cancella la memoria del termometro.
+- **Strumenti → Lingua** permette di selezionare italiano, inglese, francese, tedesco, spagnolo o la lingua di sistema. Alcuni testi di servizio, i messaggi diagnostici e la guida locale sono ancora in italiano.
+- **Strumenti → Guida e informazioni** contiene i riferimenti ufficiali per assistenza e registrazione, la guida del progetto e le impostazioni notifiche di Windows. Quando il collegamento desktop è presente, offre anche l'apertura esplicita di TempPro Sensor in MSI App Player. Questo avvio non conferisce accesso Bluetooth all'emulatore.
+
+## Quando sostituisci un termometro
+
+Accendi il nuovo sensore e attendi che compaia nell’elenco. Seleziona il vecchio termometro, apri **Registro** e scegli il sostituto. Imposta il primo minuto di utilizzo nella stanza e conferma con **Sostituisci**. La curva e il CSV comprendono il vecchio fino al minuto precedente e il nuovo dal passaggio. I record fisici rimangono nel database, anche quelli fuori dagli intervalli selezionati. Un nome uguale non collega automaticamente i dispositivi.
+
+Il vecchio termometro esce dall’elenco attivo e dalle sincronizzazioni. Il nuovo mantiene le proprie preferenze se già impostate. Altrimenti eredita il nome della stanza, con gli avvisi inizialmente disattivati. Puoi aprire **Registro** sul nuovo sensore e usare **Annulla ultimo cambio** per separare i due registri. La sostituzione richiede indirizzi diversi e un termometro sostitutivo compatibile non già collegato ad altri registri.
+
+## Archivio e copie
+
+L’archivio SQLite è in `%LOCALAPPDATA%\Termometri BLE\storico.sqlite3`. Non scade quando il termometro sovrascrive i propri dati. Gli indirizzi completi identificano i dispositivi, i quattro caratteri sullo schermo sono codici brevi. Non esiste un limite in anni per le misure salvate. Serve spazio sul disco.
+
+- In `Backup` accanto al database rimane la copia completa del vecchio formato precedente all’unificazione. La migrazione verifica il numero di minuti e di osservazioni prima di confermare la transazione.
+- L’app verifica la copia giornaliera dopo la sincronizzazione e poi ogni ora mentre è aperta. Conserva a rotazione le ultime tre copie giornaliere verificate. La rotazione riguarda solo i file di sicurezza. Ogni copia contiene il registro completo, le preferenze dei dispositivi e i collegamenti.
+- In **Registro → Salva una copia di tutti i registri** puoi creare un file SQLite su un disco diverso. Le copie sullo stesso PC non proteggono da un guasto del disco. A programma aperto usa questa funzione perché il file principale da solo può non includere le transazioni recenti del WAL.
+- Per ripristinare, chiudi l’app e conserva l’intera cartella originale separatamente. Usa una cartella pulita con il file della copia rinominato `storico.sqlite3`. Evita di accostare un vecchio file WAL alla nuova copia.
+
+## Come si ricostruiscono gli orari
+
+Gli annunci contengono valori correnti e il PC registra l’ora di ricezione. Il download invia coppie di temperatura e umidità una per minuto, dalla più recente alla più vecchia, senza ora individuale. Una richiesta arriva fino a 28.800 campioni, come nell’app Android 4.6. Questo numero non dimostra la capacità della memoria. Non è confermata una paginazione oltre la finestra richiesta. Se una misura è già stata sovrascritta prima di essere ricevuta, l’app non può ricrearla.
+
+Il registro conserva le osservazioni distinte nello stesso minuto e non somma due volte una serie riscaricata. La sincronizzazione controlla lunghezza e integrità e confronta l’impronta di un tratto già noto. Dopo la prima verifica usa il secondo verificato di quel dispositivo per individuare l'ultimo minuto disponibile e posizionare i campioni storici nel grafico e nel CSV. Le letture in diretta mantengono il proprio orario di ricezione.
+
+### Registro → Orari per intervallo
+
+**Controllo diretto dello storico.** Per ciascun termometro sincronizzato, ogni 12 ore dall'ultima verifica valida l'app controlla quando un nuovo record diventa visibile via Bluetooth. La finestra può essere ridotta a icona. A programma chiuso il controllo attende la successiva apertura. Il calendario delle verifiche rimane nel database e segue l'indirizzo del dispositivo, anche dopo una rinomina.
+
+L'app controlla le scadenze ogni 30 secondi e interroga un solo termometro attivo alla volta, quando i download ordinari sono terminati. Legge lo storico completo, poi gli ultimi 40 campioni una volta al secondo fino a tre avanzamenti coerenti, per un massimo di 246 richieste brevi. Confronta la sequenza con una lettura completa finale, che aggiorna anche il registro. La connessione può sospendere temporaneamente gli annunci in diretta di quel dispositivo. Se manca il segnale o il confronto è inconcludente, conserva la verifica valida precedente e riprova dopo almeno un'ora, quando il termometro è raggiungibile.
+
+Il secondo mostrato è quello della prima interrogazione aggiornata, riassunto su più passaggi. La fascia indica i limiti osservati fra l'invio dell'ultima richiesta con i vecchi valori e la ricezione della prima risposta nuova. Il confronto segnala una variazione quando le fasce successive non si sovrappongono, anche al passaggio da 59 a 00. Se si sovrappongono, le due prove sono compatibili. Il momento di disponibilità è il riferimento scelto per il grafico e può differire dall'istante fisico della misura.
+
+Di norma una verifica valida si applica dal minuto del primo avanzamento osservato nella prova. Dopo un invio dell’ora, quando il secondo 00 è confermato e la sequenza è univoca, il nuovo intervallo decorre dal primo minuto completo successivo al comando. L’app confronta la sequenza con lo storico noto per riconoscere un eventuale minuto saltato. I campioni precedenti conservano la posizione originale. Ad esempio, con un cambio da 10 a 12 al minuto 15:30, il grafico mostra il campione delle 15:29:10 e poi quello delle 15:30:12. La regola vale anche per i download tardivi. La tabella indica gli intervalli verificati in ordine cronologico inverso. Le conferme consecutive dello stesso secondo sono raggruppate. Una verifica fallita non modifica gli orari. Il primo avvio della versione 1.6 applica i controlli validi già presenti dopo aver salvato una copia in `Backup/prima-secondi-verificati.sqlite3`.
+
+**Stima limitata ai periodi precedenti la prima verifica di ciascun dispositivo.**
+
+Gli intervalli vanno da mezzanotte a mezzogiorno e da mezzogiorno a mezzanotte, in ora locale. Non si spostano con l’orario del download. Ogni intervallo è limitato ai minuti con copertura comune e si spezza se fra due minuti confrontabili passano più di tre minuti. Le interruzioni lunghe e i giorni precedenti alle prime osservazioni del PC non ricevono il secondo di un’altra fascia. La tabella mostra i tratti confrontabili, anche per gli eventuali dispositivi precedenti della stanza.
+
+Si cerca la corrispondenza esatta di temperatura e umidità con l’ultimo annuncio noto, esaminando scarti da −180 a +180 secondi. Per un intervallo si usa il secondo 59 come riferimento numerico di ciascun minuto. Il secondo stimato deve cadere nello stesso minuto. La stima usa i primi due terzi dei campioni confrontabili ed è verificata sull’ultimo terzo, controllando separatamente i cambi di valore. La colonna Metodo riporta gli accordi e il totale della verifica per le stime valide. Anche una percentuale elevata può essere insufficiente se i valori variano poco o gli orari sono ambigui.
+
+Una fascia senza prove sufficienti resta al minuto. Il grafico omette i secondi nel suggerimento e il CSV indica `~min` invece di un secondo inventato. `~00s` è riservato a una stima valida del secondo zero. Il primo avvio della versione 1.4 salva una copia in `Backup/prima-intervalli.sqlite3` e ricalcola le stime del vecchio archivio. In seguito si rivalutano solo le fasce interessate da nuovi campioni. Gli istanti di ricezione del PC rimangono invariati.
+
+La curva segue gli orari. Per due valori diversi con lo stesso secondo, usa l’ordine che riduce i salti rispetto ai due punti adiacenti se entrambi sono vicini. Non crea valori intermedi né elimina una reale inversione. Un punto identico allo stesso istante è visualizzato una sola volta. Le lacune superiori a 180 secondi interrompono la curva di dettaglio. Le misure importate non generano avvisi retroattivi. La batteria è indicativa.
+
+## Sviluppo su Windows
+
+Usare Python 3.13 con uv, dalla radice del progetto.
+
+```powershell
+uv sync --frozen
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+.\.venv\Scripts\pythonw.exe .\Termometri.pyw
+```
+
+Per creare un collegamento usare come destinazione il pythonw.exe dell’ambiente con il percorso assoluto di Termometri.pyw tra virgolette come argomento. Impostare la cartella di avvio sulla radice del progetto.
+
+- `protocol.py` ricompone i campi produttore esposti da Windows. Accetta solo i modelli e i formati previsti, esclude dati non validi o in conflitto.
+- `radio.py` possiede il ricevitore Bleak e il suo ciclo asyncio. Segnala le letture al thread grafico di Qt. Il controllo dello stato del ricevitore WinRT usa un dettaglio interno di Bleak 3.1.0, da ricontrollare prima degli aggiornamenti.
+- `archive.py` gestisce SQLite, le preferenze per sensore e l’esportazione. La finestra possiede la connessione principale. `backups.py` usa una connessione separata per copiare e verificare il database.
+- `history.py` definisce la richiesta, la ricomposizione e la validazione della risposta. `sync.py` isola la sessione GATT dal thread grafico, con verifica dell’indirizzo e del modello. `sensor_store.py` importa atomicamente e conserva provenienza, scarti e incertezze.
+- `sync_batch.py` gestisce la sequenza dei termometri, il riepilogo e il recupero dei dispositivi mancanti. Gli annunci BLE già elaborati dal ricevitore riattivano soltanto indirizzi e modelli in attesa, una volta per dispositivo. La finestra avvia il trasferimento successivo dopo il risultato di quello in corso.
+- `cadence.py` verifica gli avanzamenti e conserva gli intervalli osservati nella tabella `update_checks`. Le date degli ultimi tentativi sono in `check_attempts`. Il trasporto è condiviso con il download ordinario in `sync.py`.
+- `intervals.py` delimita i periodi confrontabili e salva le stime e le prove nella tabella `timing_windows`. Le variazioni e i minuti rimangono in `measurements`.
+- `verified.py` ricostruisce i periodi di validità dagli avanzamenti confermati in `update_checks`. Il controllo, la decorrenza e il relativo download vengono salvati in un’unica transazione.
+- `window.py`, `preferences.py`, `widgets.py` e `charts.py` gestiscono la presentazione, le soglie e il disegno dei grafici. `app.py` gestisce l’istanza singola e i percorsi locali.
+
+- `storage.py` contiene lo schema unico, `upgrade.py` la conversione iniziale, `timing.py` l’allineamento, `daily.py` la vista degli estremi e `register.py` le successioni tra sensori. `register_dialog.py` consente la gestione dalla finestra.
+
+La verifica del formato si basa su pacchetti reali e sul comportamento del ricevitore di TempPro Sensor 4.6. Riscontro indipendente per la famiglia TP35x nel [parser pubblico thermopro-ble](https://github.com/Bluetooth-Devices/thermopro-ble/blob/main/src/thermopro_ble/parser.py). I test del repository usano esempi sintetici. Le prove reali, i dati di casa e l’APK restano fuori dal repository.
