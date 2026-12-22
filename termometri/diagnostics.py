@@ -1,0 +1,125 @@
+"""Verifica di avvio in un registro temporaneo, senza connessioni GATT."""
+
+import json
+import os
+from pathlib import Path
+import sys
+import tempfile
+from threading import Event
+from time import monotonic, sleep, time
+import traceback
+
+
+def run(radio=False):
+    directory = Path(os.environ["LOCALAPPDATA"]) / "Termometri BLE"
+    directory.mkdir(exist_ok=True, parents=True)
+    evidence = {"ok": False, "frozen": bool(getattr(sys, "frozen", False))}
+    try:
+        verify(evidence, radio)
+        evidence["ok"] = True
+    except Exception:
+        evidence["error"] = traceback.format_exc()
+    (directory / "verifica-avvio.json").write_text(json.dumps(evidence, indent=2), encoding="utf-8")
+    return 0 if evidence["ok"] else 1
+
+
+def verify(evidence, radio):
+    from contextlib import closing
+    from PySide6.QtCore import QSettings, Qt
+    from PySide6.QtWidgets import QApplication
+    import cv2
+    from bleak.backends.winrt.client import BleakClientWinRT
+    from bleak.backends.winrt.scanner import BleakScannerWinRT
+    from winrt.windows.devices.bluetooth import BluetoothLEDevice
+    import paho.mqtt.client
+    import ssl
+
+    from .app import app_icon
+    from .support import LocalManual
+    from .archive import Archive
+    from .protocol import Sample
+    from .radio import Receiver
+    from .qr import image
+    from .widgets import STYLE
+    from .window import Window
+
+    evidence["winrt"] = all((BleakClientWinRT, BleakScannerWinRT, BluetoothLEDevice))
+    evidence["network"] = bool(paho.mqtt.client.Client and ssl.OPENSSL_VERSION)
+    base = Path(__file__).resolve().parents[1]
+    if evidence["frozen"]:
+        for name in (
+            "README.md",
+            "GUIDA.md",
+            "VERIFICA_FUNZIONI.md",
+            "LICENSES/NOTICE.txt",
+            "LICENSES/Qt/LGPL-3.0-only.txt",
+            "LICENSES/Qt/GPL-3.0-only.txt",
+        ):
+            if not (base / name).is_file():
+                raise FileNotFoundError(name)
+        evidence["docs"] = True
+    mac = "00:00:00:00:AB:CD"
+    code = cv2.QRCodeEncoder_create().encode(mac)
+    if image(cv2.resize(code, (350, 350), interpolation=cv2.INTER_NEAREST)) != mac:
+        raise ValueError("QR non decodificato")
+    evidence["qr"] = True
+
+    class Offline:
+        def __init__(self, *args):
+            self.restart = Event()
+
+        def start(self):
+            pass
+
+        def close(self):
+            pass
+
+    app = QApplication.instance() or QApplication([sys.argv[0]])
+    app.setStyle("Fusion")
+    app.setStyleSheet(STYLE)
+    app.setWindowIcon(app_icon())
+    manual = LocalManual(None)
+    if "Nome e avvisi" not in manual.browser.toPlainText():
+        raise ValueError("Guida incorporata non disponibile")
+    manual.close()
+    evidence["manual"] = True
+    with tempfile.TemporaryDirectory() as temp:
+        path = Path(temp) / "test.sqlite3"
+        with closing(Archive(path)) as db:
+            settings = QSettings(str(Path(temp) / "test.ini"), QSettings.IniFormat)
+            window = Window(db, settings, Receiver if radio else Offline)
+            try:
+                window.setAttribute(Qt.WA_DontShowOnScreen, True)
+                window.show()
+                if radio:
+                    deadline = monotonic() + 65
+                    while not window.live and monotonic() < deadline:
+                        app.processEvents()
+                        sleep(0.04)
+                    evidence["ble_received"] = len(window.live)
+                    if not window.live:
+                        raise RuntimeError("Nessuna lettura BLE entro 65 secondi")
+                else:
+                    window.observe(Sample(mac, "TP351S", int(time()), 21.3, 52, 2, -63))
+                app.processEvents()
+                if (
+                    not window.selected
+                    or not window.temperature.plot.data
+                    or window.grab().isNull()
+                ):
+                    raise RuntimeError("Vista grafici non disponibile")
+                evidence["gui"] = True
+                dest = Path(temp) / "test.csv"
+                db.export(window.selected, dest)
+                if len(dest.read_text(encoding="utf-8-sig").splitlines()) < 2:
+                    raise RuntimeError("CSV privo di letture")
+                evidence["csv"] = True
+            finally:
+                window.close()
+                app.processEvents()
+        with closing(Archive(path)) as reopened:
+            if not reopened.last or reopened.db.execute("PRAGMA integrity_check").fetchall() != [
+                ("ok",)
+            ]:
+                raise RuntimeError("Verifica archivio non riuscita")
+            evidence["sqlite"] = True

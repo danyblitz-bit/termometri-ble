@@ -4,6 +4,12 @@
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
+## Usare l’eseguibile Windows
+
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.2.1/Termometri-BLE-2.2.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+
+Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per passare a una nuova versione chiudi prima la finestra. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
+
 ## Avvisi e sensori
 
 Il pulsante **Nome e avvisi** raccoglie nome, soglie, stato della batteria, suono e orologio del sensore selezionato. Il comando **Messaggi** nella barra principale mostra il registro delle notifiche, anche quando Windows ne impedisce la visualizzazione. Fai doppio clic su una notifica per aprire il sensore.

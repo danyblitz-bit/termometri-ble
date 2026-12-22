@@ -2,7 +2,11 @@
 
 **Un’alternativa a TempPro Sensor per Android per chi vuole leggere i termometri direttamente dal PC.** L’app usa il Bluetooth Low Energy di Windows per mostrare temperatura, umidità e batteria, recuperare la memoria dei sensori e inviare avvisi. Per i modelli Bluetooth compatibili bastano il PC e i termometri, senza telefono, emulatore Android o account TempPro.
 
-**Versione 2.2.1** · [Avvio rapido](#avvio-rapido) · [Guida completa](GUIDA.md) · [Confronto con TempPro Sensor 4.6 e verifiche](VERIFICA_FUNZIONI.md)
+**[Scarica Termometri BLE 2.2.1 per Windows x64 (.exe)](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.2.1/Termometri-BLE-2.2.1-Windows-x64.exe)**
+
+Basta aprire il file scaricato. Python, l’interfaccia grafica e le librerie Bluetooth sono inclusi. Non servono installazione, account o privilegi amministrativi per usare il programma.
+
+[Note della versione e SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.2.1) · [Avvio rapido](#avvio-rapido) · [Guida completa](GUIDA.md) · [Confronto con TempPro Sensor 4.6 e verifiche](VERIFICA_FUNZIONI.md)
 
 ![Termometri BLE su Windows con tre sensori, stato delle batterie e grafici di temperatura e umidità nelle ultime 24 ore](docs/termometri-ble.png)
 
@@ -58,6 +62,19 @@ Termometri BLE è un progetto indipendente. Per configurare la rete Wi-Fi, ammin
 
 ## Avvio rapido
 
+Su un PC Windows x64 con Bluetooth Low Energy, scarica [Termometri-BLE-2.2.1-Windows-x64.exe](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.2.1/Termometri-BLE-2.2.1-Windows-x64.exe) e avvialo con un doppio clic. Puoi tenerlo nella cartella che preferisci. I file ZIP denominati *Source code* nella pagina delle release sono destinati a chi lavora sui sorgenti.
+
+1. Accendi i termometri e attendi il primo segnale. Sui modelli provati non occorre abbinarli da Windows.
+2. Seleziona un sensore e premi **Scarica storico** una prima volta per includerlo nelle sincronizzazioni automatiche. Ripeti per ogni termometro da seguire.
+3. Fai clic sul nome per rinominarlo. In **Nome e avvisi** puoi impostare le soglie e provare la notifica di batteria scarica.
+4. Lascia l’app aperta, anche ridotta a icona, per conservare le variazioni in diretta.
+
+Il registro si trova in `%LOCALAPPDATA%\Termometri BLE\storico.sqlite3`. Per trasferirlo o salvarlo mentre l’app è aperta, usa **Registro → Salva una copia di tutti i registri**.
+
+Per aggiornare, chiudi l’app e avvia il nuovo eseguibile. L’archivio e le preferenze sono separati dal programma e restano disponibili per lo stesso utente Windows. L’eseguibile è privo di firma digitale. La [pagina della release](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.2.1) contiene l’impronta SHA-256 per verificare il download.
+
+## Avvio dai sorgenti
+
 Servono Windows con Bluetooth LE attivo, Python 3.13 e [uv](https://docs.astral.sh/uv/). Il repository contiene il codice sorgente. Puoi [scaricare lo ZIP](https://github.com/danyblitz-bit/termometri-ble/archive/refs/heads/main.zip) ed estrarlo, oppure clonare il progetto con Git.
 
 ```powershell
@@ -72,13 +89,6 @@ uv sync --frozen
 .\.venv\Scripts\pythonw.exe .\Termometri.pyw
 ```
 
-1. Accendi i termometri e attendi il primo segnale. Sui modelli provati non occorre abbinarli da Windows.
-2. Seleziona un sensore e premi **Scarica storico** una prima volta per includerlo nelle sincronizzazioni automatiche. Ripeti per ogni termometro da seguire.
-3. Fai clic sul nome per rinominarlo. In **Nome e avvisi** puoi impostare le soglie e provare la notifica di batteria scarica.
-4. Lascia l’app aperta, anche ridotta a icona, per conservare le variazioni in diretta.
-
-Il registro si trova in `%LOCALAPPDATA%\Termometri BLE\storico.sqlite3`. Per trasferirlo o salvarlo mentre l’app è aperta, usa **Registro → Salva una copia di tutti i registri**.
-
 ## Verifiche per chi sviluppa
 
 ```powershell
@@ -86,3 +96,5 @@ Il registro si trova in `%LOCALAPPDATA%\Termometri BLE\storico.sqlite3`. Per tra
 ```
 
 I test usano dati sintetici e non richiedono i termometri di casa. La [guida](GUIDA.md) descrive i formati, i controlli dell’orologio e il ripristino delle copie. Il [confronto per funzione](VERIFICA_FUNZIONI.md) distingue le prove sui dispositivi reali dalle simulazioni e dai comportamenti osservati nell’app Android.
+
+Per creare e collaudare un nuovo eseguibile segui la [procedura di compilazione Windows](packaging/windows/README.md).

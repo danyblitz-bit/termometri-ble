@@ -2,10 +2,82 @@
 
 from pathlib import Path
 from PySide6.QtCore import QStandardPaths, QUrl, Qt
-from PySide6.QtWidgets import QDialog, QVBoxLayout, QHBoxLayout, QPushButton, QMessageBox
+from PySide6.QtWidgets import (
+    QComboBox,
+    QTextBrowser,
+    QDialog,
+    QVBoxLayout,
+    QHBoxLayout,
+    QPushButton,
+    QMessageBox,
+)
 from PySide6.QtGui import QDesktopServices
 from .widgets import label, TEAL, MUTED
 from .language import t
+
+
+class LocalManual(QDialog):
+    """Guida inclusa anche quando Windows non associa i file Markdown a un lettore."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.setWindowTitle("Termometri BLE · Guida locale")
+        self.resize(820, 680)
+        self.base = Path(__file__).resolve().parents[1]
+        self.sections = QComboBox()
+        for caption, path in (
+            ("Guida all’uso", "GUIDA.md"),
+            ("Presentazione e avvio", "README.md"),
+            ("Confronto con TempPro Sensor", "VERIFICA_FUNZIONI.md"),
+            ("Compilazione per Windows", "packaging/windows/README.md"),
+            ("Componenti di terze parti", "LICENSES/NOTICE.txt"),
+        ):
+            if (self.base / path).is_file():
+                self.sections.addItem(caption, path)
+        self.browser = QTextBrowser()
+        self.browser.setOpenLinks(False)
+        self.browser.setOpenExternalLinks(False)
+        self.browser.anchorClicked.connect(self.follow)
+        self.sections.currentIndexChanged.connect(self.render)
+        layout = QVBoxLayout(self)
+        layout.addWidget(self.sections)
+        layout.addWidget(self.browser, 1)
+        close = QPushButton("Chiudi")
+        close.clicked.connect(self.accept)
+        layout.addWidget(close, 0, Qt.AlignRight)
+        self.render()
+
+    def render(self):
+        relative = self.sections.currentData()
+        if not relative:
+            self.browser.setPlainText("Guida non disponibile.")
+            return
+        path = self.base / relative
+        self.browser.document().setBaseUrl(QUrl.fromLocalFile(str(path.parent) + "/"))
+        content = path.read_text(encoding="utf-8-sig")
+        if path.suffix == ".md":
+            self.browser.setMarkdown(content)
+        else:
+            self.browser.setPlainText(content)
+        self.browser.verticalScrollBar().setValue(0)
+
+    def follow(self, url):
+        if url.scheme() == "https":
+            QDesktopServices.openUrl(url)
+            return
+        if url.path():
+            dest = self.browser.document().baseUrl().resolved(url)
+            if not dest.isLocalFile():
+                return
+            path = Path(dest.toLocalFile()).resolve()
+            if not path.is_relative_to(self.base):
+                return
+            page = self.sections.findData(path.relative_to(self.base).as_posix())
+            if page < 0:
+                return
+            self.sections.setCurrentIndex(page)
+        if url.fragment():
+            self.browser.scrollToAnchor(url.fragment())
 
 
 class HelpDialog(QDialog):
@@ -35,11 +107,10 @@ class HelpDialog(QDialog):
             "Usa Nome e avvisi per le soglie, la batteria e l’orologio. I messaggi restano consultabili anche se Windows silenzia una notifica."
         )
         row = QHBoxLayout()
-        button(
-            row,
-            "Guida locale",
-            QUrl.fromLocalFile(str(Path(__file__).resolve().parents[1] / "README.md")),
-        )
+        manual = QPushButton("Guida locale")
+        manual.setAutoDefault(False)
+        manual.clicked.connect(self.show_manual)
+        row.addWidget(manual)
         button(row, "Notifiche Windows", QUrl("ms-settings:notifications"))
         layout.addLayout(row)
         layout.addWidget(label("TempPro Wi-Fi", 17, TEAL, True))
@@ -76,6 +147,11 @@ class HelpDialog(QDialog):
         close = QPushButton("Chiudi")
         close.clicked.connect(self.reject)
         layout.addWidget(close, 0, Qt.AlignRight)
+
+    def show_manual(self):
+        dialog = LocalManual(self)
+        dialog.exec()
+        dialog.deleteLater()
 
     def visit(self, url):
         if not QDesktopServices.openUrl(url):
