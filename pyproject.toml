@@ -1,10 +1,11 @@
 [project]
 name = "termometri-ble"
-version = "2.2.1"
+version = "2.3.0"
 description = "Lettore locale per igrometri e termometri Bluetooth TempPro"
 requires-python = ">=3.13,<3.14"
 dependencies = [
     "bleak==3.1.0",
+    "cryptography>=46,<50",
     "opencv-python-headless>=4.10,<5",
     "paho-mqtt>=2.1,<3",
     "PySide6-Essentials>=6.8,<7",

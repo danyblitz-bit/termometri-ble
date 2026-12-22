@@ -1,6 +1,6 @@
 # Compilare e verificare l’eseguibile Windows
 
-La [release 2.2.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.2.1) contiene l’applicazione pronta all’uso. Queste istruzioni servono per ricostruirla dai sorgenti con Windows x64, Python 3.13 x64 e uv.
+La [release 2.3.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) contiene l’applicazione pronta all’uso. Queste istruzioni servono per ricostruirla dai sorgenti con Windows x64, Python 3.13 x64 e uv.
 
 ## Compilazione
 
@@ -21,8 +21,8 @@ La compilazione avvia automaticamente `verify_windows.py`. Il controllo verifica
 Per ripetere la verifica, usa il primo comando. Il secondo esegue in più una scansione Bluetooth passiva e richiede almeno un sensore compatibile raggiungibile.
 
 ```powershell
-.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.2.1-Windows-x64.exe
-.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.2.1-Windows-x64.exe --ble
+.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.0-Windows-x64.exe
+.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.0-Windows-x64.exe --ble
 ```
 
 Il test radio non scarica lo storico e non imposta l’ora o gli allarmi. Le modalità diagnostiche `--self-test` e `--self-test-ble` dell’EXE salvano il solo esito in `%LOCALAPPDATA%\Termometri BLE\verifica-avvio.json` nel profilo usato per il test. Il comando Python di verifica crea un profilo temporaneo che rimuove al termine.
@@ -30,3 +30,15 @@ Il test radio non scarica lo storico e non imposta l’ora o gli allarmi. Le mod
 ## Dipendenze e licenze
 
 Le versioni delle dipendenze sono fissate in `uv.lock`. I testi di licenza nella cartella `licenses` sono quelli di [Qt Base](https://github.com/qt/qtbase/tree/dev/LICENSES) e si riferiscono ai componenti distribuiti sotto tali licenze. Le altre informazioni vengono raccolte dalle distribuzioni Python durante la compilazione. L’archivio `ThirdPartyNotices.zip` allegato alla release consente di consultarle separatamente. Le librerie Qt e PySide6 sono distribuite come librerie dinamiche. I relativi sorgenti sono disponibili negli archivi di [Qt](https://download.qt.io/official_releases/qt/) e [Qt for Python](https://download.qt.io/official_releases/QtForPython/).
+
+## Firmare una release
+
+La compilazione produce un eseguibile non firmato adatto ai test. L'aggiornamento dei client ufficiali richiede la firma del titolare del progetto. Nel repository è presente soltanto la chiave pubblica. La chiave privata rimane nel profilo di firma Windows.
+
+Da PowerShell 7 esegui il comando seguente con l'impronta del certificato di firma del progetto.
+
+```powershell
+.\packaging\windows\sign.ps1 -Thumbprint $impronta
+```
+
+Lo script applica la firma Authenticode, poi crea il manifesto firmato RSA-PSS/SHA-256 e il file di impronte. Se si dispone già di una firma Authenticode pubblicamente attendibile applicata all’EXE, l'opzione `-AlreadySigned` la conserva e usa la chiave del progetto solo per il manifesto. Verificare sempre l’eseguibile dopo la firma. Pubblicare nella stessa release stabile il file `Termometri-BLE-X.Y.Z-Windows-x64.exe`, `Termometri-BLE.update.json`, `SHA256SUMS.txt` e `ThirdPartyNotices.zip`. Il tag deve essere `vX.Y.Z`, con la stessa versione di `pyproject.toml` e `termometri/version.py`. I client esistenti non accettano manifesti firmati con un’altra chiave.

@@ -68,6 +68,8 @@ def main():
         try:
             settings = QSettings(str(directory / "preferenze.ini"), QSettings.IniFormat)
             window = Window(db, settings)
+            from .update_ui import attach
+            attach(window)
             window.show()
             with BackupWorker(db.path) as copies:
                 timer = QTimer(window)

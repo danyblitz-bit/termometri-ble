@@ -655,6 +655,7 @@ class Window(QMainWindow,ToolsMenu):
     def closeEvent(self, event):
         QApplication.instance().removeEventFilter(self.language_filter)
         self.closing = True
+        if hasattr(self,'updates'):self.updates.stop()
         self.clocks.close()
         self.check_timer.stop()
         self.recovery.pending.clear()

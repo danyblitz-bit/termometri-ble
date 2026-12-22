@@ -18,3 +18,8 @@ __pycache__/
 build/
 dist/
 *.spec
+*.pfx
+*.p12
+*.key
+*.pem
+.termometri-update-*/

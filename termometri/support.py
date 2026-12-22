@@ -14,6 +14,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtGui import QDesktopServices
 from .widgets import label, TEAL, MUTED
 from .language import t
+from .version import VERSION
 
 
 class LocalManual(QDialog):
@@ -88,7 +89,7 @@ class HelpDialog(QDialog):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(22, 18, 22, 18)
         layout.setSpacing(11)
-        layout.addWidget(label("Termometri BLE   2.2.1", 20, TEAL, True))
+        layout.addWidget(label(f"Termometri BLE   {VERSION}", 20, TEAL, True))
 
         def paragraph(text):
             value = label(t(text), 14, MUTED)

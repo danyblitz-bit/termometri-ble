@@ -6,9 +6,19 @@ Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo su
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.2.1/Termometri-BLE-2.2.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.0/Termometri-BLE-2.3.0-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
-Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per passare a una nuova versione chiudi prima la finestra. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
+Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
+
+## Controllare e installare un aggiornamento
+
+La prima versione con aggiornamenti integrati è la 2.3.0. All’avvio l’app controlla in background le release pubbliche di GitHub. La richiesta non include nomi dei sensori, misure o indirizzi Bluetooth. Se manca la connessione, la registrazione continua e puoi riprovare con **Strumenti → Cerca aggiornamenti…**. Le anteprime e le versioni già installate non vengono proposte.
+
+- **Più tardi** lascia la versione attuale e ripropone il controllo al prossimo avvio.
+- **Aggiorna e riavvia** scarica il pacchetto in una cartella temporanea accanto all’EXE. Puoi annullare prima del riavvio. La verifica riguarda la firma del progetto, la versione, la dimensione, l’impronta SHA-256 e una prova di avvio in un profilo temporaneo.
+- L’app attende la fine delle operazioni Bluetooth, si chiude e riparte dallo stesso percorso. Se la nuova versione si chiude prima di confermare l’avvio, viene tentato il ripristino automatico della precedente. Il programma non richiede elevazione. Se la cartella è protetta, sposta l’app in una cartella personale.
+- Il nome del file rimane invariato anche se contiene il numero della prima versione scaricata. La versione effettiva compare in **Strumenti → Guida e informazioni…**.
+- La firma del progetto è autoemessa e non elimina gli avvisi di Windows. Non occorre aggiungere certificati agli archivi di fiducia del sistema.
 
 ## Avvisi e sensori
 

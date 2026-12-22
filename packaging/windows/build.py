@@ -98,6 +98,9 @@ def notices(target):
         "winrt-Windows.Foundation",
         "winrt-Windows.Foundation.Collections",
         "winrt-Windows.Storage.Streams",
+        "cryptography",
+        "cffi",
+        "pycparser",
         "pyinstaller",
     ):
         package = distribution(name)

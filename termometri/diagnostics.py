@@ -35,6 +35,13 @@ def verify(evidence, radio):
     import ssl
 
     from .app import app_icon
+    from .updates import public_key, VERSION
+    from .update_ui import UpdateController
+
+    evidence["version"] = VERSION
+    if public_key().key_size < 2048 or not UpdateController:
+        raise ValueError("Verifica del modulo aggiornamenti non riuscita.")
+    evidence["updater"] = True
     from .support import LocalManual
     from .archive import Archive
     from .protocol import Sample

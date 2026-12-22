@@ -177,6 +177,7 @@ Formato TempPro · un CSV per termometro|TempPro format · one CSV per sensor|Fo
 Salva ZIP…|Save ZIP…|Enregistrer le ZIP…|ZIP speichern…|Guardar ZIP…
 Prima misura di ogni intervallo. Più CSV vengono salvati in uno ZIP.|First reading of each interval. Multiple CSV files are saved in one ZIP.|Première mesure par intervalle. Plusieurs CSV dans un ZIP.|Erster Messwert je Intervall. Mehrere CSVs in einer ZIP-Datei.|Primera medida de cada intervalo. Varios CSV se guardan en un ZIP.
 """
+LABELS+="\nCerca aggiornamenti…|Check for updates…|Rechercher des mises à jour…|Nach Updates suchen…|Buscar actualizaciones…"
 TABLE = {}
 for row in LABELS.splitlines():
     if not row.strip():
