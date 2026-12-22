@@ -23,3 +23,4 @@ dist/
 *.key
 *.pem
 .termometri-update-*/
+!docs/avvisi.png

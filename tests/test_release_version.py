@@ -8,7 +8,13 @@ from unittest import TestCase
 from termometri.version import REPOSITORY, VERSION
 
 ROOT = Path(__file__).resolve().parents[1]
-PAGES = ("README.md", "GUIDA.md", "VERIFICA_FUNZIONI.md", "packaging/windows/README.md")
+PAGES = (
+    "README.md",
+    "GUIDA.md",
+    "VERIFICA_FUNZIONI.md",
+    "packaging/windows/README.md",
+    "docs/README.md",
+)
 RELEASES = f"https://github.com/{REPOSITORY}/releases"
 
 
