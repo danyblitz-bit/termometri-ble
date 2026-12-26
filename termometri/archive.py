@@ -57,10 +57,10 @@ class Archive:
             self.db.close()
             raise
 
-    def append(self, sample):
+    def append(self, sample, *, backfill=False):
         old = self.last.get(sample.address)
         if old is not None:
-            if sample.at < old.at:
+            if sample.at < old.at and not backfill:
                 return False
             if sample.at == old.at and (sample.celsius, sample.humidity, sample.battery) == (
                 old.celsius,
@@ -83,8 +83,12 @@ class Archive:
                 sample.rssi,
             ):
                 return False
-        self.last[sample.address] = sample
+        if old is None or sample.at >= old.at:
+            self.last[sample.address] = sample
         self.daily.invalidate(sample.address, sample.at, sample.at)
+        if backfill:
+            self._summary.clear()
+            return True
         for periods, (n, start, end) in list(self._summary.items()):
             if periods[-1].address != sample.address:
                 continue

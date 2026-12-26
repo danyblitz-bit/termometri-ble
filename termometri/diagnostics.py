@@ -106,6 +106,11 @@ def verify(evidence, radio):
                     evidence["ble_received"] = len(window.live)
                     if not window.live:
                         raise RuntimeError("Nessuna lettura BLE entro 65 secondi")
+                    evidence["winrt_timestamp"] = any(
+                        window.samples[key].radio_time for key in window.live
+                    )
+                    if not evidence["winrt_timestamp"]:
+                        raise RuntimeError("Manca l’orario di ricezione Bluetooth di Windows")
                 else:
                     window.observe(Sample(mac, "TP351S", int(time()), 21.3, 52, 2, -63))
                 app.processEvents()

@@ -17,7 +17,7 @@ from .register_dialog import RegisterDialog
 from .inbox import Inbox
 from .language import DialogLanguage, LANGUAGES, choose, translate, t, alert_text, locale
 from .protocol import comfort, heat_index, number, HISTORY_MODELS
-from .radio import Receiver
+from .radio import FRESH_SECONDS, Receiver
 from .sync import Download, SensorUnavailable, Plan
 from .sensor_store import Report
 from .tools_menu import ToolsMenu
@@ -567,6 +567,17 @@ class Window(QMainWindow,ToolsMenu):
             return
         key = sample.address
         if key in self.retired:
+            return
+        if sample.radio_time and (int(time()) - sample.at > FRESH_SECONDS or
+                                  (key in self.live and sample.at < self.samples[key].at)):
+            # Il record può completare un minuto passato. Non è un rientro,
+            # non modifica gli avvisi e non sostituisce la lettura in diretta.
+            try:
+                if self.archive.append(sample, backfill=True) and key == self.selected:
+                    self.dirty = True
+            except sqlite3.Error:
+                logging.exception("Salvataggio annuncio in ritardo")
+                self.footer.setText("Errore di salvataggio. Alcune misure mancano nello storico.")
             return
         if isinstance(sample.rssi, int) and sample.model in HISTORY_MODELS:
             previous = self.last_advert.get(key) if key in self.live else None

@@ -1,6 +1,6 @@
 """Decodifica degli annunci di temperatura e delle notifiche GATT."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 import re
 from struct import unpack_from
 from typing import Mapping
@@ -28,6 +28,9 @@ class Sample:
     humidity: int
     battery: int | None
     rssi: int | str  # dBm, oppure canale diretto senza misura di potenza
+
+    # Metadato di transito. Nel registro l'istante di ricezione è già in at.
+    radio_time: bool = field(default=False, compare=False, repr=False)
 
     @property
     def code(self):
@@ -111,7 +114,7 @@ def notification(sample, raw, at):
     tenths, hum = unpack_from("<hB", raw, 3)
     if not -500 <= tenths <= 700 or hum > 100:
         return None
-    return replace(sample, at=int(at), celsius=tenths / 10, humidity=hum, rssi="GATT")
+    return replace(sample, at=int(at), celsius=tenths / 10, humidity=hum, rssi="GATT", radio_time=False)
 
 
 def history_count(now, anchor, second):

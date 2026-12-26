@@ -1,16 +1,63 @@
 """Acquisizione BLE. Nessun pairing, collegamento GATT o comando al sensore."""
 import asyncio
+from dataclasses import replace
 import logging
 from threading import Event, Thread
 from time import monotonic, time
 
 from bleak import BleakScanner
-from .protocol import HISTORY_MODELS, decode, packets
+from .protocol import HISTORY_MODELS, packets
+
+
+# Un pacchetto in coda conserva la sua ora, ma non prova che il sensore sia
+# ancora raggiungibile. Lo stesso limite vale per il riuso del dispositivo.
+FRESH_SECONDS = 10
+
+
+def readings(device, adv, now):
+    """Associa i dati all'evento radio che li contiene, anche dopo lo standby."""
+    name = adv.local_name or device.name or ""
+    platform = getattr(adv, "platform_data", None) or ()
+    pair = platform[1] if len(platform) == 2 else None
+    if not hasattr(pair, "adv") or not hasattr(pair, "scan"):
+        # Gli altri backend possono fornire soltanto l'annuncio aggregato.
+        yield from packets(name, device.address, adv.manufacturer_data, adv.rssi, now)
+        return
+
+    # Bleak accoppia l'ultimo annuncio e l'ultima risposta di scansione.
+    # Il nome può provenire dall'altro evento. Orario, RSSI e dati no.
+    candidates = []
+    for event in (pair.adv, pair.scan):
+        if event is None:
+            continue
+        fields = {
+            m.company_id: bytes(m.data)
+            for m in event.advertisement.manufacturer_data
+            if m.company_id & 255 == 0xC2
+        }
+        if not fields:
+            continue
+        try:
+            stamp = event.timestamp
+            if stamp is None or stamp.tzinfo is None:
+                continue
+            at = int(stamp.timestamp())
+        except (AttributeError, OSError, OverflowError, TypeError, ValueError):
+            continue
+        if at <= 0 or at > now + 2:
+            continue
+        values = packets(name, device.address, fields, event.raw_signal_strength_in_dbm, at)
+        if values:
+            candidates.append((stamp, values))
+    if candidates:
+        for value in max(candidates, key=lambda item: item[0])[1]:
+            yield replace(value, radio_time=True)
 
 
 def receive(device, adv):
-    return decode(adv.local_name or device.name or "", device.address,
-                  adv.manufacturer_data, adv.rssi, int(time()))
+    """Una ricerca GATT deve trovare un annuncio ancora attuale."""
+    now = int(time())
+    return next((s for s in readings(device, adv, now) if now - s.at <= FRESH_SECONDS), None)
 
 
 class Receiver(Thread):
@@ -27,15 +74,16 @@ class Receiver(Thread):
         entry = self._recent.get(sample.address)
         if entry:
             at, model, device = entry
-            if model == sample.model and monotonic() - at <= 10:
+            if model == sample.model and monotonic() - at <= FRESH_SECONDS:
                 return device
         return None
 
     def on_packet(self, device, adv):
-        for value in packets(adv.local_name or device.name or "",device.address,
-                             adv.manufacturer_data,adv.rssi,int(time())):
-            if value.model in HISTORY_MODELS:
-                self._recent[value.address] = (monotonic(), value.model, device)
+        now = int(time())
+        for value in readings(device, adv, now):
+            age = max(0, now - value.at)
+            if value.model in HISTORY_MODELS and age <= FRESH_SECONDS:
+                self._recent[value.address] = (monotonic() - age, value.model, device)
             self.sample(value)
 
     async def listen(self):

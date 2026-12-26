@@ -1,6 +1,18 @@
-# Termometri BLE 2.3.1 · Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.3.2 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-[Release 2.3.1 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+[Release 2.3.2 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+
+## Verifiche della versione 2.3.2
+
+| Controllo | Esito |
+|---|---|
+| Annunci in coda | Riprodotto il problema bloccando il ciclo di elaborazione di uno scanner di prova. La versione precedente assegnava l’ora di elaborazione anche ai pacchetti già ricevuti. |
+| Prova radio su tre termometri | Con un blocco di 41 secondi sullo scanner di prova, i ritardi hanno raggiunto 39 secondi. Su tutte le consegne osservate l’ora salvata nel campione coincideva al secondo con quella dell’evento Windows. Nessuna consegna in ritardo di oltre dieci secondi è stata accettata come prova di rientro. |
+| Orologio dell’annuncio | I test distinguono i dati del produttore dalla risposta di scansione, anche con orari diversi. Il programma legge orario e intensità del segnale dallo stesso evento che contiene la misura. |
+| Rientro e avvisi | Un annuncio vecchio di venti minuti non avvia il recupero, non riattiva gli avvisi e non sostituisce una lettura più recente. Il primo annuncio valido e recente avvia il recupero. |
+| Registro e grafico | Il test conserva il campione tardivo al suo orario originario, verifica l’arrivo fuori ordine e controlla che una seconda consegna identica non duplichi il punto. |
+
+La prova di ritardo usa uno scanner separato. Non simula tutti i comportamenti dei driver durante lo standby. Il programma può utilizzare l’ora originale solo se il sistema la fornisce.
 
 ## Verifiche della versione 2.3.1
 

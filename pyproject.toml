@@ -1,6 +1,6 @@
 [project]
 name = "termometri-ble"
-version = "2.3.1"
+version = "2.3.2"
 description = "Lettore locale per igrometri e termometri Bluetooth TempPro"
 requires-python = ">=3.13,<3.14"
 dependencies = [

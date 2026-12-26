@@ -1,12 +1,12 @@
-# Guida a Termometri BLE 2.3.1 per Windows
+# Guida a Termometri BLE 2.3.2 per Windows
 
-[Release 2.3.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.3.2](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.1/Termometri-BLE-2.3.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.2/Termometri-BLE-2.3.2-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
 Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
 
@@ -40,6 +40,10 @@ Il pulsante **Nome e avvisi** raccoglie nome, soglie, stato della batteria, suon
 ## Sincronizzazione e strumenti
 
 Se tra due annunci Bluetooth manca un minuto intero, per esempio tra le 10:14:48 e le 10:16:03, il primo annuncio al rientro avvia il recupero del minuto saltato e degli altri campioni disponibili dall’ultima sincronizzazione. Funziona anche se i valori sono identici, l’avviso di assenza è spento o il PC era in sospensione. Se il Bluetooth è occupato, ogni termometro attende il suo turno una sola volta. Il grafico del sensore selezionato si aggiorna mantenendo il periodo scelto.
+
+**Al risveglio del PC** Windows può consegnare insieme annunci ricevuti in momenti diversi. Termometri BLE usa l’orario dell’evento Bluetooth che contiene la misura. Un annuncio consegnato con oltre dieci secondi di ritardo, oppure con un orario precedente a quello della lettura già visualizzata, completa il registro senza modificare il valore in diretta, generare avvisi o avviare connessioni. Il primo annuncio recente attiva il normale recupero. Questa distinzione riguarda la tempestività della consegna e non dipende dal valore di temperatura o umidità.
+
+La correzione vale per le nuove ricezioni. Per annunci registrati dalle versioni precedenti senza l’ora originale di Windows non è possibile ricostruire automaticamente il secondo esatto.
 
 Il recupero richiede una prima sincronizzazione riuscita o l’aggiunta esplicita del dispositivo. Può ricostruire solo i campioni ancora nella memoria del termometro. Le variazioni trasmesse soltanto in diretta mentre il PC era fuori portata restano sconosciute.
 

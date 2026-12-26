@@ -1,6 +1,6 @@
-# Termometri BLE 2.3.1 · Compilare e verificare l’eseguibile Windows
+# Termometri BLE 2.3.2 · Compilare e verificare l’eseguibile Windows
 
-La [release 2.3.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1) contiene l’applicazione pronta all’uso. Queste istruzioni servono per ricostruirla dai sorgenti con Windows x64, Python 3.13 x64 e uv.
+La [release 2.3.2](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2) contiene l’applicazione pronta all’uso. Queste istruzioni servono per ricostruirla dai sorgenti con Windows x64, Python 3.13 x64 e uv.
 
 ## Compilazione
 
@@ -16,13 +16,13 @@ La versione è letta da `pyproject.toml`. Prima di compilare, il controllo `test
 
 ## Verifiche dell’eseguibile
 
-La compilazione avvia automaticamente `verify_windows.py`. Il controllo verifica l’intestazione PE a 64 bit, copia soltanto l’EXE in una cartella temporanea, usa un profilo separato e limita il PATH alle cartelle di Windows. Controlla l’avvio di Qt e dei grafici, la presenza del logo e dei contatti di Odd Studios, la lettura di un QR di prova, gli import WinRT, il salvataggio e la riapertura di SQLite e l’esportazione CSV. Restituisce un riepilogo JSON con impronta e dimensione.
+La compilazione avvia automaticamente `verify_windows.py`. Il controllo verifica l’intestazione PE a 64 bit, copia soltanto l’EXE in una cartella temporanea, usa un profilo separato e limita il PATH alle cartelle di Windows. Controlla l’avvio di Qt e dei grafici, la presenza del logo e dei contatti di Odd Studios, la lettura di un QR di prova, gli import WinRT, il salvataggio e la riapertura di SQLite e l’esportazione CSV. Con `--ble` richiede anche un annuncio reale con l’orario di ricezione fornito da Windows. Restituisce un riepilogo JSON con impronta e dimensione.
 
 Per ripetere la verifica, usa il primo comando. Il secondo esegue in più una scansione Bluetooth passiva e richiede almeno un sensore compatibile raggiungibile.
 
 ```powershell
-.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.1-Windows-x64.exe
-.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.1-Windows-x64.exe --ble
+.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.2-Windows-x64.exe
+.\.venv\Scripts\python.exe packaging\windows\verify_windows.py dist\Termometri-BLE-2.3.2-Windows-x64.exe --ble
 ```
 
 Il test radio non scarica lo storico e non imposta l’ora o gli allarmi. Le modalità diagnostiche `--self-test` e `--self-test-ble` dell’EXE salvano il solo esito in `%LOCALAPPDATA%\Termometri BLE\verifica-avvio.json` nel profilo usato per il test. Il comando Python di verifica crea un profilo temporaneo che rimuove al termine.
