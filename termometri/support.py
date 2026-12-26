@@ -12,6 +12,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 from PySide6.QtGui import QDesktopServices
+from .branding import show_contact
 from .widgets import label, TEAL, MUTED
 from .language import t
 from .version import VERSION
@@ -112,6 +113,11 @@ class HelpDialog(QDialog):
         manual.setAutoDefault(False)
         manual.clicked.connect(self.show_manual)
         row.addWidget(manual)
+        self.studio = QPushButton("Odd Studios")
+        self.studio.setAutoDefault(False)
+        self.studio.setToolTip(t("Contatti"))
+        self.studio.clicked.connect(lambda: show_contact(self))
+        row.addWidget(self.studio)
         button(row, "Notifiche Windows", QUrl("ms-settings:notifications"))
         layout.addLayout(row)
         layout.addWidget(label("TempPro Wi-Fi", 17, TEAL, True))

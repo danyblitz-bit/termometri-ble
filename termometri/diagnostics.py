@@ -116,6 +116,13 @@ def verify(evidence, radio):
                 ):
                     raise RuntimeError("Vista grafici non disponibile")
                 evidence["gui"] = True
+                from .branding import CONTACT, StudioDialog
+                dialog = StudioDialog(window)
+                if (dialog.art.logo.isNull() or dialog.email.text() != CONTACT
+                        or VERSION not in window.studio.accessibleName()):
+                    raise RuntimeError("Logo o contatti mancanti")
+                dialog.close()
+                evidence["studio"] = True
                 dest = Path(temp) / "test.csv"
                 db.export(window.selected, dest)
                 if len(dest.read_text(encoding="utf-8-sig").splitlines()) < 2:

@@ -1,12 +1,12 @@
-# Guida a Termometri BLE 2.3.0 per Windows
+# Guida a Termometri BLE 2.3.1 per Windows
 
-[Release 2.3.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.3.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.0/Termometri-BLE-2.3.0-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.1/Termometri-BLE-2.3.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
 Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
 
@@ -20,6 +20,12 @@ La prima versione con aggiornamenti integrati è la 2.3.0. All’avvio l’app c
 - Il nome del file rimane invariato anche se contiene il numero della prima versione scaricata. La versione effettiva compare in **Strumenti → Guida e informazioni…**.
 - La firma del progetto è autoemessa e non elimina gli avvisi di Windows. Non occorre aggiungere certificati agli archivi di fiducia del sistema.
 
+## Contatti di Odd Studios
+
+Fai clic su **Odd Studios** in fondo alla colonna dei sensori oppure in **Strumenti → Guida e informazioni…**. Puoi vedere la versione dell’app, ridimensionare la finestra o fare clic sul logo per ingrandirla e riportarla alla dimensione precedente. Premi **Esc** per chiuderla.
+
+Seleziona **8odd.studios8@gmail.com** per aprire un nuovo messaggio nel programma di posta predefinito. Se preferisci usare la posta sul web, scegli **Copia indirizzo**. L’app non invia messaggi né allega il registro automaticamente.
+
 ## Avvisi e sensori
 
 Il pulsante **Nome e avvisi** raccoglie nome, soglie, stato della batteria, suono e orologio del sensore selezionato. Il comando **Messaggi** nella barra principale mostra il registro delle notifiche, anche quando Windows ne impedisce la visualizzazione. Fai doppio clic su una notifica per aprire il sensore.
@@ -32,6 +38,10 @@ Il pulsante **Nome e avvisi** raccoglie nome, soglie, stato della batteria, suon
 - I modelli Wi-Fi TP361, TP371 e TP371S possono essere letti attraverso annunci compatibili quando trasmettono in Bluetooth. Il servizio remoto del produttore richiede un account associato a un dispositivo. La sincronizzazione remota diretta non è attiva. Le eventuali sorgenti locali generiche configurate nelle versioni precedenti hanno una voce separata.
 
 ## Sincronizzazione e strumenti
+
+Se tra due annunci Bluetooth manca un minuto intero, per esempio tra le 10:14:48 e le 10:16:03, il primo annuncio al rientro avvia il recupero del minuto saltato e degli altri campioni disponibili dall’ultima sincronizzazione. Funziona anche se i valori sono identici, l’avviso di assenza è spento o il PC era in sospensione. Se il Bluetooth è occupato, ogni termometro attende il suo turno una sola volta. Il grafico del sensore selezionato si aggiorna mantenendo il periodo scelto.
+
+Il recupero richiede una prima sincronizzazione riuscita o l’aggiunta esplicita del dispositivo. Può ricostruire solo i campioni ancora nella memoria del termometro. Le variazioni trasmesse soltanto in diretta mentre il PC era fuori portata restano sconosciute.
 
 La prima lettura richiede fino a 28.800 campioni. Ai successivi avvii o con **Scarica storico**, l’app chiede i minuti passati dall’ultima registrazione scaricata per quel termometro. Usa il secondo verificato quando disponibile. Le letture in diretta non fanno avanzare questo riferimento. Se il registro è già aggiornato, il download viene evitato. Le verifiche periodiche del secondo continuano a confrontare due letture complete. Durante una connessione GATT, le notifiche istantanee del termometro entrano nello stesso registro con l’ora di ricezione. La scritta **GATT** indica la provenienza di una misura senza potenza del segnale.
 

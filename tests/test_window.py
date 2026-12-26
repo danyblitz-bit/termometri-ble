@@ -159,6 +159,84 @@ class WindowTests(unittest.TestCase):
             self.assertEqual(job.call_count, 1)
             self.assertEqual(self.db.summary(known[0].address)[0], 2)
 
+    def test_reconnect_after_success_fills_gap_on_first_unchanged_pulse(self):
+        now = self.at // 60 * 60 + 15
+        old = replace(self.two, at=now - 120)
+        self.db.append(old)
+        self.db.import_snapshot(self.history_packet(old, old.at))
+        with patch("termometri.window.Download") as job, patch("termometri.window.time") as clock:
+            clock.return_value = old.at
+            w = self.start()
+            w.receiver.send(old)
+            job.call_args.args[2](None, "")
+            self.app.processEvents()
+            w.range.setCurrentText("1 ora")
+            clock.return_value = now
+            # Nessun tick intermedio, come durante la sospensione del PC.
+            returned = replace(old, at=now)
+            w.receiver.send(returned)
+            self.assertEqual(job.call_count, 2)
+            self.assertEqual(job.call_args.args[0], returned)
+            self.assertEqual(job.call_args.kwargs["plan"].anchor, old.at // 60 * 60)
+            w.receiver.send(returned)
+            w.receiver.send(replace(returned, at=now + 1))
+            middle = now // 60 * 60 - 60
+            job.call_args.args[2](self.history_packet(old, middle), "")
+            self.app.processEvents()
+            self.assertIn((middle, 20, 50), self.db.history(old.address, 0, now))
+            self.assertTrue(any(row[0] == middle for row in w.temperature.plot.data))
+            self.assertEqual(w.range.currentText(), "1 ora")
+            self.assertEqual(job.call_count, 2)
+            self.assertFalse(w.recovery.pending)
+
+    def test_reconnect_two_live_sensors_while_busy_and_retry(self):
+        first, second, third = self.prepare_downloads()
+        with patch("termometri.window.Download") as job:
+            w = self.start()
+            for sensor in (first, second, third):
+                job.call_args.args[2](None, "")
+                self.app.processEvents()
+                w.receiver.send(replace(sensor, at=self.at - 500))
+            w.tick()
+            self.assertIn(first.address, w.out_of_range)
+            w.select(third.address)
+            w.download.click()
+            w.receiver.send(first)
+            w.receiver.send(second)
+            w.receiver.send(third)
+            self.assertEqual(job.call_count, 4)
+            job.call_args.args[2](None, "")
+            self.app.processEvents()
+            self.assertEqual(job.call_count, 5)
+            self.assertEqual(job.call_args.args[0], first)
+            job.call_args.args[2](None, SensorUnavailable("Interrotto"))
+            self.app.processEvents()
+            self.assertEqual(job.call_args.args[0], second)
+            job.call_args.args[2](None, "")
+            self.app.processEvents()
+            self.assertEqual(job.call_count, 6)
+            self.assertEqual(w.selected, third.address)
+            self.assertEqual(set(w.recovery.pending), {first.address})
+            w.receiver.send(replace(first, at=self.at + 15))
+            self.assertEqual(job.call_count, 7)
+            job.call_args.args[2](None, "")
+            self.assertFalse(w.recovery.pending)
+
+    def test_reconnect_does_not_enrol_strangers_or_resync_on_normal_pulses(self):
+        self.db.append(self.two)
+        self.db.import_snapshot(self.history_packet(self.two, self.at - 600))
+        with patch("termometri.window.Download") as job:
+            w = self.start()
+            job.call_args.args[2](None, "")
+            for s in (self.one, self.two):
+                w.receiver.send(replace(s, at=self.at - 600))
+            w.receiver.send(self.one)
+            for delta in range(580, 0, -20):
+                w.receiver.send(replace(self.two, at=self.at - delta))
+            w.receiver.send(replace(self.two, at=self.at + 500, rssi="GATT"))
+            self.assertEqual(job.call_count, 1)
+            self.assertFalse(w.recovery.pending)
+
     def test_returning_signal_collects_once_and_only_for_missing_device(self):
         first, second, absent = self.prepare_downloads()
         with patch("termometri.window.Download") as job:

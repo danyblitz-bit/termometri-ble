@@ -1,17 +1,21 @@
-# Termometri BLE 2.3.0 · Documentazione per Windows
+# Termometri BLE 2.3.1 · Documentazione per Windows
 
-[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.0/Termometri-BLE-2.3.0-Windows-x64.exe) · [Release 2.3.0 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0)
+[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.1/Termometri-BLE-2.3.1-Windows-x64.exe) · [Release 2.3.1 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1)
 
 | Per iniziare | Dove andare |
 |---|---|
 | Aprire l’app e collegare i termometri | [Avvio rapido](../README.md#avvio-rapido) |
 | Configurare avvisi, sincronizzazione e copie di sicurezza | [Guida all’uso](../GUIDA.md) |
-| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.3.0](../VERIFICA_FUNZIONI.md) |
+| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.3.1](../VERIFICA_FUNZIONI.md) |
 | Ricostruire il programma dai sorgenti | [Compilazione per Windows](../packaging/windows/README.md) |
 
 ## Aggiornamenti su conferma
 
-La versione 2.3.0 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
+La versione 2.3.1 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
+
+## Recupero al ritorno del segnale
+
+Se manca almeno un minuto intero di letture di un termometro già sincronizzato, il primo annuncio Bluetooth al rientro avvia il recupero dello storico. Se c’è un’altra operazione in corso, il termometro viene messo in coda. Non occorre attendere l’avviso dei tre minuti o selezionare il sensore.
 
 ## Grafici e sensori
 
@@ -25,4 +29,10 @@ Nell’esempio il termometro del terrazzo ha rilevato 19,6 °C, superando il mas
 
 ![Tema chiaro, superamento del limite di temperatura e messaggio registrato](avvisi.png)
 
-Le schermate sono state generate con Termometri BLE 2.3.0 usando esclusivamente dati dimostrativi.
+## Contatti di Odd Studios
+
+Fai clic su **Odd Studios** sotto i sensori per aprire la finestra dei contatti. Fai clic sul logo per ingrandirla. Puoi scrivere a [8odd.studios8@gmail.com](mailto:8odd.studios8@gmail.com) o copiare l’indirizzo.
+
+![Finestra dei contatti con logo Odd Studios, versione e indirizzo email](contatti.png)
+
+Le schermate sono state generate con Termometri BLE 2.3.1 usando esclusivamente dati dimostrativi.

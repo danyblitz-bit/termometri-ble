@@ -10,6 +10,7 @@ from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QCalendarW
                                QFrame, QHBoxLayout, QListView, QMainWindow, QMessageBox, QPushButton,
                                QScrollArea, QSystemTrayIcon, QVBoxLayout, QWidget)
 
+from .branding import StudioBadge
 from .charts import GAP
 from .preferences import Preferences
 from .register_dialog import RegisterDialog
@@ -52,6 +53,7 @@ class Window(QMainWindow,ToolsMenu):
         self.retired = archive.register.retired()
         self.samples = {k:s for k,s in archive.last.items() if k not in self.retired}
         self.live = set()
+        self.last_advert = {}
         self.preferences = {}
         self.alerts = {}
         self.out_of_range=set()
@@ -164,6 +166,8 @@ class Window(QMainWindow,ToolsMenu):
         hint.setWordWrap(True)
         hint.setFixedWidth(255)
         left.addWidget(hint)
+        self.studio = StudioBadge(self)
+        left.addWidget(self.studio)
         content.addLayout(left)
         self.empty = QFrame()
         self.empty.setObjectName("empty")
@@ -246,6 +250,7 @@ class Window(QMainWindow,ToolsMenu):
         choose(mode)
         self.languages[mode].setChecked(True)
         translate(self)
+        self.studio.localize()
         self.range.blockSignals(True)
         for i,caption in enumerate(list(PERIODS)+[PICK_DAY]):
             self.range.setItemText(i,t(caption))
@@ -345,7 +350,9 @@ class Window(QMainWindow,ToolsMenu):
             plan=None
             if not self.checking:
                 plan=Plan(*self.archive.history_position(sensor.address,int(time())))
-            self.worker = Download(sensor, self.progress.emit, self.downloaded.emit,
+            recent = getattr(self.receiver, "recent_device", None)
+            device = recent(sensor) if recent and sensor.address in self.recovery.pending else None
+            self.worker = Download(sensor, self.progress.emit, self.downloaded.emit, device=device,
                                    check=self.checking,plan=plan,on_live=self.packet.emit)
             self.worker.start()
         except (RuntimeError, ValueError, sqlite3.Error) as exc:
@@ -561,6 +568,16 @@ class Window(QMainWindow,ToolsMenu):
         key = sample.address
         if key in self.retired:
             return
+        if isinstance(sample.rssi, int) and sample.model in HISTORY_MODELS:
+            previous = self.last_advert.get(key) if key in self.live else None
+            if previous is None or sample.at > previous.at:
+                self.last_advert[key] = sample
+                try:
+                    self.recovery.on_return(sample, previous, self.batch, self.archive.synced_sensors)
+                except sqlite3.Error:
+                    logging.exception("Verifica del recupero dello storico")
+                self.recovery.observe(sample)
+                self.recover_if_ready()
         if key in self.live and (sample.at < self.samples[key].at or
                 (sample.at == self.samples[key].at and
                  (sample.celsius,sample.humidity,sample.battery) ==
@@ -582,8 +599,6 @@ class Window(QMainWindow,ToolsMenu):
         self.evaluate(sample)
         if key in self.qr_pending:
             self.add_qr(key)
-        self.recovery.observe(sample)
-        self.recover_if_ready()
         if not self.selected:
             self.select(key)
         else:

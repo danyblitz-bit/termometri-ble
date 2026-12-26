@@ -1,10 +1,20 @@
-# Termometri BLE 2.3.0 · Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.3.1 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-[Release 2.3.0 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.0) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+[Release 2.3.1 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.1) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
 
-## Verifiche della versione 2.3.0
+## Verifiche della versione 2.3.1
 
-La novità principale è la gestione degli aggiornamenti su Windows. L’app controlla le release stabili all’avvio e anche da **Strumenti → Cerca aggiornamenti…**. Attende la conferma prima di scaricare il nuovo eseguibile.
+| Controllo | Esito |
+|---|---|
+| Rientro durante l’uso | Dopo una sincronizzazione riuscita, il primo annuncio dopo un minuto intero senza letture avvia il recupero. Il test copre valori invariati e nessun passaggio del timer durante l’assenza. Il campione recuperato compare nel grafico senza cambiare periodo. |
+| Tre termometri fisici | Su una copia del registro, la prova ha simulato l’interruzione ripartendo dalle ultime letture conservate. Gli annunci di rientro e le connessioni GATT erano reali. Un TP350S e due TP351S hanno restituito 4.207 campioni in circa 14 secondi dal primo annuncio. Il tempo dipende da segnale, coda e quantità di dati. |
+| Integrità del registro | Le 209.296 osservazioni precedenti erano ancora presenti. Per ciascun termometro sono stati coperti 707 minuti prima assenti. Nessun conflitto o campione mancante negli intervalli recuperati. |
+| Concorrenza e tentativi | Due rientri durante un altro trasferimento vengono gestiti in sequenza. Verificati un trasferimento interrotto, una nuova ricezione e l’esclusione dei dispositivi mai sincronizzati. |
+| Contatti | Verificati logo originale, pulsante con la versione, ingrandimento, chiusura con Esc e uso dei due temi. Il test intercetta l’apertura del programma di posta e la copia dell’indirizzo. Nessun messaggio inviato. |
+
+## Aggiornamenti introdotti nella versione 2.3.0
+
+La versione 2.3.0 ha introdotto la gestione degli aggiornamenti su Windows. L’app controlla le release stabili all’avvio e anche da **Strumenti → Cerca aggiornamenti…**. Attende la conferma prima di scaricare il nuovo eseguibile.
 
 | Controllo | Esito |
 |---|---|
@@ -14,7 +24,7 @@ La novità principale è la gestione degli aggiornamenti su Windows. L’app con
 | Avvio e Bluetooth | La copia scaricata ha superato la prova isolata di interfaccia, archivio SQLite, CSV, QR, guida locale e ricezione Bluetooth reale. |
 | Registro dopo l’aggiornamento | Su tre termometri, 1.000 nuovi campioni recuperati senza conflitti. Tutte le 104.394 osservazioni della copia di riferimento erano ancora presenti, insieme alle preferenze e agli intervalli degli orari. |
 
-La release è stata pubblicata dopo 151 test automatici. Le sezioni storiche in fondo alla pagina documentano le verifiche delle versioni precedenti.
+La 2.3.0 è stata pubblicata dopo 151 test automatici. Le sezioni storiche in fondo alla pagina documentano le verifiche delle versioni precedenti.
 
 **Primo aggiornamento.** Chi utilizza una versione precedente alla 2.3.0 deve scaricare una volta il nuovo EXE. Gli aggiornamenti successivi richiedono soltanto la conferma nell’app.
 

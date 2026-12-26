@@ -8,6 +8,19 @@ from types import SimpleNamespace
 
 
 class Gatt(IsolatedAsyncioTestCase):
+    async def test_reconnect_skips_discovery_only_for_the_expected_device(self):
+        device = SimpleNamespace(address=S.address)
+        other = SimpleNamespace(address="00:00:00:00:11:22")
+        with (patch.object(sync.BleakScanner, "find_device_by_filter", return_value=None) as scan,
+              patch.object(sync, "BleakClient", side_effect=OSError("interrotto")) as client):
+            with self.assertRaises(OSError):
+                await sync.fetch(S, lambda _: None, device=device)
+            scan.assert_not_awaited()
+            self.assertIs(client.call_args.args[0], device)
+            with self.assertRaises(sync.SensorUnavailable):
+                await sync.fetch(S, lambda _: None, device=other)
+            scan.assert_awaited_once()
+
     async def test_updates_pulses_alarms_and_minute_count(self):
         class MockDevice:
             def __init__(self, *args, **kwargs):

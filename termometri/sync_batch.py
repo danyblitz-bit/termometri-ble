@@ -67,6 +67,17 @@ class SignalRecovery:
     def __init__(self):
         self.pending: dict[str, PendingSensor] = {}
 
+    def on_return(self, sample, previous, batch, synced_sensors):
+        """Un minuto intero senza diretta, anche se il PC dormiva tra due annunci."""
+        if (previous is None or sample.model != previous.model
+                or sample.at // 60 <= previous.at // 60 + 1
+                or sample.address in self.pending):
+            return
+        if batch and any(s.address == sample.address for s in batch.sensors[batch.index:]):
+            return
+        if any(s.address == sample.address and s.model == sample.model for s in synced_sensors()):
+            self.pending[sample.address] = PendingSensor(sample, 0, 0, ready=True)
+
     def unavailable(self, sensor, automatic):
         previous = self.pending.get(sensor.address)
         if not automatic and previous is None:

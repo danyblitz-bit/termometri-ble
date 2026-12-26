@@ -2,10 +2,10 @@
 import asyncio
 import logging
 from threading import Event, Thread
-from time import time
+from time import monotonic, time
 
 from bleak import BleakScanner
-from .protocol import decode, packets
+from .protocol import HISTORY_MODELS, decode, packets
 
 
 def receive(device, adv):
@@ -20,14 +20,27 @@ class Receiver(Thread):
         self.status = status
         self.stopping = Event()
         self.restart = Event()
+        self._recent = {}
+
+    def recent_device(self, sample):
+        """Riusa il rilevamento BLE per il rientro, se è ancora fresco."""
+        entry = self._recent.get(sample.address)
+        if entry:
+            at, model, device = entry
+            if model == sample.model and monotonic() - at <= 10:
+                return device
+        return None
 
     def on_packet(self, device, adv):
         for value in packets(adv.local_name or device.name or "",device.address,
                              adv.manufacturer_data,adv.rssi,int(time())):
+            if value.model in HISTORY_MODELS:
+                self._recent[value.address] = (monotonic(), value.model, device)
             self.sample(value)
 
     async def listen(self):
         while not self.stopping.is_set():
+            self._recent.clear()
             self.restart.clear()
             self.status("Avvio Bluetooth…")
             try:

@@ -6,6 +6,8 @@ if __name__ == "__main__":
 
         raise SystemExit(helper_main())
 
+    # Entrambi i controlli verificano anche guida, logo e contatti nel pacchetto.
+    # Solo --self-test-ble richiede un annuncio reale, senza scaricare lo storico.
     if sys.argv[1:] in (["--self-test"], ["--self-test-ble"]):
         from termometri.diagnostics import run
 

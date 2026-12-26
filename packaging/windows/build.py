@@ -49,6 +49,7 @@ def write_icon(target):
 def write_version(target):
     parts = tuple(map(int, VERSION.split("."))) + (0,)
     info = {
+        "CompanyName": "Odd Studios",
         "FileDescription": "Termometri BLE per Windows",
         "FileVersion": VERSION,
         "InternalName": "Termometri BLE",
@@ -191,6 +192,7 @@ def main():
             "GUIDA.md",
             "VERIFICA_FUNZIONI.md",
             "docs/termometri-ble.png",
+            "termometri/assets/odd-studios.jpg",
             "packaging/windows/README.md",
         ):
             args.extend(["--add-data", str(ROOT / file) + ":" + str(Path(file).parent)])

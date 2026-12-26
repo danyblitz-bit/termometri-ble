@@ -79,7 +79,7 @@ class Plan:
 
 
 @asynccontextmanager
-async def connection(sample, progress, on_live=None):
+async def connection(sample, progress, on_live=None, *, device=None):
     if sample.model not in HISTORY_MODELS:
         raise BadFrame("Questo modello offre solo letture in diretta.")
 
@@ -89,8 +89,9 @@ async def connection(sample, progress, on_live=None):
         current = receive(device, adv)
         return current is not None and current.model == sample.model
 
-    progress("Ricerca del sensore…")
-    device = await BleakScanner.find_device_by_filter(matches, timeout=SEARCH_SECONDS)
+    if device is None or device.address.upper() != sample.address:
+        progress("Ricerca del sensore…")
+        device = await BleakScanner.find_device_by_filter(matches, timeout=SEARCH_SECONDS)
     if device is None:
         raise SensorUnavailable("Nessun segnale Bluetooth.")
     progress("Connessione…")
@@ -163,10 +164,10 @@ async def device_limits(sample, progress, *, desired=None, expected=None, on_liv
         return await alarms.apply(read, send, expected=expected, desired=desired)
 
 
-async def fetch(sample, progress, *, check=False, plan=None, on_live=None):
+async def fetch(sample, progress, *, check=False, plan=None, on_live=None, device=None):
     if not check and plan and not plan.count():
         return None
-    async with connection(sample, progress, on_live) as (send, queue):
+    async with connection(sample, progress, on_live, device=device) as (send, queue):
 
         async def read(n):
             transfer = Transfer()
@@ -212,12 +213,14 @@ class Download(Thread):
         limits=None,
         clock=False,
         before_send=None,
+        device=None,
     ):
         super().__init__(name="Storico BLE", daemon=True)
         self.sample, self.progress, self.done = sample, progress, done
         self.check = check
         self.clock = clock
         self.before_send = before_send
+        self.device = device
         self.plan, self.on_live, self.limits = plan, on_live, limits
         self.cancelled = Event()
 
@@ -239,6 +242,7 @@ class Download(Thread):
                     self.progress,
                     check=self.check,
                     plan=self.plan,
+                    device=self.device,
                     on_live=self.on_live,
                 )
             task = asyncio.create_task(work)

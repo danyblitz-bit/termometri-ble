@@ -78,6 +78,10 @@ Nessun avviso registrato|No alerts recorded|Aucune alerte|Keine Warnungen|No hay
 Precedenti|Older|Précédents|Ältere|Anteriores
 Segna tutti come letti|Mark all as read|Tout marquer comme lu|Alle als gelesen markieren|Marcar todos como leídos
 Avvisi da leggere|Unread alerts|Alertes non lues|Ungelesene Warnungen|Avisos sin leer
+Contatti|Contact|Contact|Kontakt|Contacto
+Ingrandisci o riduci|Enlarge or restore|Agrandir ou réduire|Vergrößern oder verkleinern|Ampliar o reducir
+Copia indirizzo|Copy address|Copier l’adresse|Adresse kopieren|Copiar dirección
+Copiato|Copied|Copié|Kopiert|Copiado
 Chiudi|Close|Fermer|Schließen|Cerrar
 Salva|Save|Enregistrer|Speichern|Guardar
 Annulla|Cancel|Annuler|Abbrechen|Cancelar
