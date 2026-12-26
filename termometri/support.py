@@ -12,7 +12,7 @@ from PySide6.QtWidgets import (
     QMessageBox,
 )
 from PySide6.QtGui import QDesktopServices
-from .branding import show_contact
+from .branding import CONTACT, show_contact
 from .widgets import label, TEAL, MUTED
 from .language import t
 from .version import VERSION
@@ -29,6 +29,7 @@ class LocalManual(QDialog):
         self.sections = QComboBox()
         for caption, path in (
             ("Guida all’uso", "GUIDA.md"),
+            ("Ricerca e schermate", "docs/README.md"),
             ("Presentazione e avvio", "README.md"),
             ("Confronto con TempPro Sensor", "VERIFICA_FUNZIONI.md"),
             ("Compilazione per Windows", "packaging/windows/README.md"),
@@ -64,7 +65,7 @@ class LocalManual(QDialog):
         self.browser.verticalScrollBar().setValue(0)
 
     def follow(self, url):
-        if url.scheme() == "https":
+        if url.scheme() == "https" or url.toString() == "mailto:" + CONTACT:
             QDesktopServices.openUrl(url)
             return
         if url.path():

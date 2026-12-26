@@ -100,19 +100,28 @@ def verify(evidence, radio):
                 window.show()
                 if radio:
                     deadline = monotonic() + 65
-                    while not window.live and monotonic() < deadline:
+                    while not window.nearby.items and monotonic() < deadline:
                         app.processEvents()
                         sleep(0.04)
-                    evidence["ble_received"] = len(window.live)
-                    if not window.live:
+                    evidence["ble_received"] = len(window.nearby.items)
+                    if not window.nearby.items:
                         raise RuntimeError("Nessuna lettura BLE entro 65 secondi")
                     evidence["winrt_timestamp"] = any(
-                        window.samples[key].radio_time for key in window.live
+                        s.radio_time for s in window.nearby.items.values()
                     )
                     if not evidence["winrt_timestamp"]:
                         raise RuntimeError("Manca l’orario di ricezione Bluetooth di Windows")
                 else:
-                    window.observe(Sample(mac, "TP351S", int(time()), 21.3, 52, 2, -63))
+                    window.hear(Sample(mac, "TP351S", int(time()), 21.3, 52, 2, -63))
+                if db.last or not window.empty.rows or window.empty.add.isEnabled():
+                    raise RuntimeError("Ricerca Bluetooth senza selezione non valida")
+                next(iter(window.empty.rows.values())).click()
+                # Prova il comando reale mantenendo la coda GATT sospesa.
+                window.device_busy = True
+                window.empty.add.click()
+                if not window.selected or window.worker is not None:
+                    raise RuntimeError("Selezione Bluetooth non riuscita")
+                evidence["discovery"] = True
                 app.processEvents()
                 if (
                     not window.selected

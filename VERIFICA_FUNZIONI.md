@@ -1,6 +1,16 @@
-# Termometri BLE 2.3.2 · Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.4.0 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-[Release 2.3.2 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+[Release 2.4.0 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+
+## Verifiche della versione 2.4.0
+
+| Controllo | Esito |
+|---|---|
+| Ricerca automatica | Un profilo di prova vuoto ha rilevato via Bluetooth due TP351S e un TP350S. Prima della selezione il registro non conteneva termometri né misure. |
+| Selezione multipla | Dopo la conferma dei tre dispositivi, l’app ha avviato un trasferimento per volta e letto 28.800 campioni da ciascuno, senza campioni mancanti o conflitti. Nessun QR o accesso alla fotocamera. |
+| Dispositivi esclusi | I test controllano che i sensori non selezionati non generino registrazioni, avvisi o connessioni. Le schede già registrate continuano a ricevere durante la scelta. |
+| Interruzioni | Verificati annullamento, scadenza dei risultati, conferma dopo una pausa, recupero al segnale successivo, aggiunta durante un download e riapertura con primo trasferimento incompleto. |
+| Integrità | Un errore simulato sulla seconda scrittura annulla tutta la selezione. I modelli solo in diretta non avviano download. Il QR può individuare anche un sensore già visibile nella ricerca. |
 
 ## Verifiche della versione 2.3.2
 

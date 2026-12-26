@@ -28,6 +28,8 @@ QPushButton, QComboBox, QLineEdit, QDateTimeEdit, QSpinBox, QDoubleSpinBox {
 QPushButton:hover, QComboBox:hover { background: #EBF7F5; border-color: #409B8F; }
 QPushButton:focus, QComboBox:focus, QLineEdit:focus { border: 2px solid #00877B; }
 QPushButton:disabled {color: #637A7E; background: #E8EFEE;}
+QPushButton#confirmSensors:enabled { background: #006D62; color: #FFFFFF; font-weight: 600; }
+QPushButton#confirmSensors:enabled:hover { border: 2px solid #007568; }
 QPushButton#studio { border-radius: 12px; padding: 0; }
 QPushButton#studioMail { color: #006D62; font-size: 16px; font-weight: 600; }
 QPushButton#sensor {background: white; border: 1px solid #D7E3E1; border-radius: 12px;}

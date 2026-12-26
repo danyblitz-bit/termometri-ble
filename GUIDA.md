@@ -1,14 +1,25 @@
-# Guida a Termometri BLE 2.3.2 per Windows
+# Guida a Termometri BLE 2.4.0 per Windows
 
-[Release 2.3.2](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.4.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.2/Termometri-BLE-2.3.2-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.0/Termometri-BLE-2.4.0-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
 Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
+
+## Aggiungere i termometri via Bluetooth
+
+1. Attiva il Bluetooth del PC e accendi i termometri. Al primo utilizzo si apre **Termometri vicini**. Con sensori già presenti, scegli **+ Aggiungi** in alto oppure **Strumenti → Aggiungi termometri…**. Il numero sul pulsante indica quanti nuovi sensori sono stati rilevati.
+2. Attendi il primo segnale. La ricerca è continua. Confronta modello, codice breve, temperatura e umidità con il display. Se hai due termometri uguali, avvicinane uno al PC e controlla la potenza del segnale. Passa il puntatore sulla scheda per vedere l’indirizzo Bluetooth.
+3. Spunta una o più schede e premi **Aggiungi**. Il numero tra parentesi indica quanti termometri hai scelto. **Con storico** indica che l’app può richiedere la memoria. **Solo diretta** indica che l’app registra le misure ricevute dal PC.
+4. Per i modelli con storico il primo download parte automaticamente, un dispositivo alla volta. Se il segnale non è più recente, la scheda resta in attesa del prossimo annuncio. La scelta rimane memorizzata anche se chiudi il programma prima della fine del download.
+
+Per i nuovi dispositivi l’anteprima resta in memoria durante la ricerca. Fino alla conferma l’app non scrive nel registro, non genera avvisi e non avvia connessioni con quei sensori. Gli altri termometri continuano a registrare. Un risultato scompare dopo 90 secondi senza segnale. Puoi usare **Riavvia scansione** per ripartire con un elenco vuoto. Il QR è facoltativo.
+
+I termometri già in elenco restano disponibili dopo l’aggiornamento. Per recuperare un dispositivo rimosso usa **Strumenti → Gestisci termometri… → Ripristina**. Per le sostituzioni usa **Registro**.
 
 ## Controllare e installare un aggiornamento
 
@@ -57,7 +68,7 @@ Accanto all’ultima lettura compare l’indice di calore. La regola adottata us
 - **Esporta…** permette di scegliere uno o più registri e giorni interi inclusi. Al minuto mantiene le osservazioni e gli orari. Gli intervalli maggiori raggruppano i minuti dal principio del periodo, separatamente per dispositivo fisico, con medie dei valori di riferimento e minimi e massimi osservati. Per inviare serve un server SMTP con TLS o STARTTLS e autenticazione. Verifica il destinatario prima di confermare. La password non viene salvata. La modalità **Formato TempPro** salva la prima misura di ogni intervallo in quattro colonne secondo l'unità scelta. Produce un file per termometro, raccolti in uno ZIP sul disco oppure allegati individualmente per email. Per importare i file di uno ZIP creato dal client Windows, estrai i singoli CSV. L'importazione ZIP diretta è dedicata al diverso formato interno del produttore.
 - **Interpola i vuoti fino a un’ora** mostra nel grafico di dettaglio un tratteggio tra due osservazioni con almeno un minuto intero mancante e distanza massima di 60 minuti. Al passaggio del mouse i valori stimati sono indicati come interpolati. La funzione parte disattivata ed è solo grafica. Registro, CSV, estremi e avvisi usano le misure ricevute.
 - **Tema** offre Chiaro, Scuro e Automatico. Automatico segue Windows.
-- **Aggiungi da QR** legge l’indirizzo Bluetooth del termometro da un’immagine, dalla fotocamera o dal testo incollato. Attende un annuncio corrispondente prima di collegarsi e conserva la richiesta anche al riavvio. Non apre URL.
+- **Aggiungi da QR** è facoltativo e legge l’indirizzo Bluetooth del termometro da un’immagine, dalla fotocamera o dal testo incollato. Attende un annuncio corrispondente prima di collegarsi e conserva la richiesta anche al riavvio. Non apre URL.
 
 ### Compatibilità
 
@@ -72,7 +83,7 @@ La compatibilità aggiuntiva delle stazioni con più canali e dei formati di ret
 - Seleziona un sensore. Fai clic sul nome in alto oppure sul nome nella scheda selezionata. Scrivi il nuovo nome e premi **Invio** per salvarlo oppure **Esc** per annullare. Se lasci il campo con il mouse il nome viene salvato. Per ripristinare il nome originale, svuota il campo e premi Invio. Il nome rimane sul PC.
 - Con **Nome e avvisi** puoi anche regolare le soglie. Una soglia vuota è disattivata. Le soglie usano l'unità scelta nella finestra. L’app segnala il superamento delle soglie nella finestra, con un suono e con una richiesta di notifica a Windows. Le impostazioni di Windows possono silenziare suono e notifica.
 - Se un termometro è fuori portata o il collegamento Bluetooth si interrompe durante la sincronizzazione iniziale, l’app prosegue con gli altri. Lascia aperta la finestra, anche ridotta a icona. Al primo nuovo segnale valido di quel termometro, l’app recupera automaticamente lo storico appena finisce l’eventuale trasferimento in corso. I sensori già aggiornati non vengono interrogati di nuovo.
-- La barra inferiore indica i codici dei termometri in attesa. Se il segnale torna ma la connessione continua a fallire, i nuovi tentativi vengono distanziati e avvengono solo quando arrivano altri segnali validi. Errori di formato e di salvataggio vengono segnalati separatamente. Puoi usare **Scarica storico** per aggiornare un singolo dispositivo o per includere un nuovo termometro negli avvii successivi. La sola rilevazione di un segnale nelle vicinanze non avvia connessioni con dispositivi sconosciuti.
+- La barra inferiore indica i codici dei termometri in attesa. Se il segnale torna ma la connessione continua a fallire, i nuovi tentativi vengono distanziati e avvengono solo quando arrivano altri segnali validi. Errori di formato e di salvataggio vengono segnalati separatamente. Puoi usare **Scarica storico** per aggiornare subito il dispositivo selezionato o per effettuare la prima sincronizzazione di un sensore già presente da una versione precedente. La sola rilevazione di un segnale nelle vicinanze non avvia connessioni con dispositivi sconosciuti.
 - Scegli **Tutto**, uno degli intervalli recenti oppure **Scegli data…** per aprire il calendario. I numeri grandi si riferiscono all’ultima lettura. Grafici, minimi e massimi riguardano il periodo scelto. Passa il puntatore sulla curva per leggere ora e valore.
 - Il grafico usa un solo registro cronologico, incluse le variazioni durante lo stesso minuto. Oltre 60 giorni mostra l’intervallo fra minimo e massimo di ogni giornata. Puoi scegliere 1, 3 o 5 anni e **Tutto** per l’intero periodo disponibile. Un giorno senza dati resta vuoto.
 - **Esporta…** propone inizialmente tutto il registro selezionato, con una riga per minuto. Il valore di riferimento è l’ultima lettura con ora di ricezione nota, quando disponibile. Le colonne aggiuntive conservano gli estremi, il numero di osservazioni e il dettaglio dei valori nel minuto. Il segno `~` indica un orario stimato. Si usano ora locale con scostamento UTC, °C, separatore punto e virgola e decimali con virgola.

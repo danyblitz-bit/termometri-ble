@@ -53,7 +53,7 @@ class StudioTests(TestCase):
 
     def test_badge_compact_window_languages_and_themes(self):
         w = self.start()
-        w.receiver.send(self.two)
+        w.observe(self.two)
         w.resize(855, 695)
         for theme in ("Scuro", "Chiaro"):
             w.themes[theme].trigger()

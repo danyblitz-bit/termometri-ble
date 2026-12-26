@@ -7,11 +7,12 @@ from time import time
 from PySide6.QtCore import QDate, QSettings, Qt, QTimer, Signal
 from PySide6.QtWidgets import (QApplication, QButtonGroup, QComboBox, QCalendarWidget, QDialog,
                                QDialogButtonBox,
-                               QFrame, QHBoxLayout, QListView, QMainWindow, QMessageBox, QPushButton,
+                               QHBoxLayout, QListView, QMainWindow, QMessageBox, QPushButton,
                                QScrollArea, QSystemTrayIcon, QVBoxLayout, QWidget)
 
 from .branding import StudioBadge
 from .charts import GAP
+from .discovery import Nearby, SearchPanel
 from .preferences import Preferences
 from .register_dialog import RegisterDialog
 from .inbox import Inbox
@@ -35,6 +36,7 @@ PERIODS = {"Tutto": None, "15 minuti": 900, "1 ora": 3600, "24 ore": 86400,
 
 class Window(QMainWindow,ToolsMenu):
     network_status=Signal(str,str)
+    announcement = Signal(object)
     packet = Signal(object)
     status = Signal(str)
     progress = Signal(str)
@@ -52,6 +54,8 @@ class Window(QMainWindow,ToolsMenu):
         QApplication.instance().installEventFilter(self.language_filter)
         self.retired = archive.register.retired()
         self.samples = {k:s for k,s in archive.last.items() if k not in self.retired}
+        self.nearby = Nearby()
+        self.radio_ok = False
         self.live = set()
         self.last_advert = {}
         self.preferences = {}
@@ -89,8 +93,9 @@ class Window(QMainWindow,ToolsMenu):
         self.packet.connect(self.observe)
         self.start_network()
         self.status.connect(self.show_status)
-        self.receiver = radio(self.packet.emit, self.status.emit)
-        self.retry.clicked.connect(self.receiver.restart.set)
+        self.announcement.connect(self.hear)
+        self.receiver = radio(self.announcement.emit, self.status.emit)
+        self.retry.clicked.connect(self.restart_scan)
         self.receiver.start()
         self.timer = QTimer(self)
         self.timer.timeout.connect(self.tick)
@@ -123,6 +128,9 @@ class Window(QMainWindow,ToolsMenu):
         self.state = label("Avvio Bluetooth…", 14, TEAL, True)
         self.state.setWordWrap(True)
         top.addWidget(self.state)
+        self.add_sensor = QPushButton()
+        self.add_sensor.clicked.connect(self.show_search)
+        top.addWidget(self.add_sensor)
         self.retry = QPushButton("Riavvia scansione")
         top.addWidget(self.retry)
         self.unit = QPushButton()
@@ -144,6 +152,15 @@ class Window(QMainWindow,ToolsMenu):
         left.setSpacing(10)
         self.count = label("Sensori", 15, MUTED, True)
         left.addWidget(self.count)
+        self.welcome = label("I tuoi termometri", 19, INK, True)
+        left.addWidget(self.welcome)
+        self.first_steps = label(
+            "Per riconoscere un termometro, confronta i valori con il display e avvicinalo al PC. "
+            "Il segnale più forte ha un valore in dBm più vicino a zero.", 14, MUTED
+        )
+        self.first_steps.setFixedWidth(250)
+        self.first_steps.setWordWrap(True)
+        left.addWidget(self.first_steps)
         scroll = QScrollArea()
         scroll.setFixedWidth(266)
         scroll.setWidgetResizable(True)
@@ -165,20 +182,12 @@ class Window(QMainWindow,ToolsMenu):
                      "Premi Invio per salvare o Esc per annullare.", 13, MUTED)
         hint.setWordWrap(True)
         hint.setFixedWidth(255)
+        self.rename_hint = hint
         left.addWidget(hint)
         self.studio = StudioBadge(self)
         left.addWidget(self.studio)
         content.addLayout(left)
-        self.empty = QFrame()
-        self.empty.setObjectName("empty")
-        empty_layout = QVBoxLayout(self.empty)
-        empty_layout.setAlignment(Qt.AlignCenter)
-        empty_layout.addWidget(label("Cerco i termometri vicini…", 21, TEAL, True))
-        info = label("Controlla che il Bluetooth di Windows sia attivo e che i termometri "
-                     "siano accesi e a portata del PC. Il primo segnale può richiedere un minuto.")
-        info.setWordWrap(True)
-        info.setMaximumWidth(375)
-        empty_layout.addWidget(info)
+        self.empty = SearchPanel(self)
         content.addWidget(self.empty, 1)
         self.detail = QWidget()
         detail = QVBoxLayout(self.detail)
@@ -251,6 +260,7 @@ class Window(QMainWindow,ToolsMenu):
         self.languages[mode].setChecked(True)
         translate(self)
         self.studio.localize()
+        self.refresh_search()
         self.range.blockSignals(True)
         for i,caption in enumerate(list(PERIODS)+[PICK_DAY]):
             self.range.setItemText(i,t(caption))
@@ -261,9 +271,13 @@ class Window(QMainWindow,ToolsMenu):
         if self.selected:self.tick()
 
     def show_status(self, text):
+        self.radio_ok = text == "In ascolto"
+        if not self.radio_ok:
+            self.nearby.items.clear()
         self.state_text=text
         self.state.setText(t(text))
         tone(self.state,TEMP if "disponibile" in text else TEAL)
+        self.refresh_search()
 
     def show_backup_error(self, future):
         issue = future.exception()
@@ -271,8 +285,92 @@ class Window(QMainWindow,ToolsMenu):
             logging.error("Copia di sicurezza non riuscita: %s",issue)
             self.footer.setText("Copia automatica non riuscita. Apri Registro per salvare una copia.")
 
+    def restart_scan(self):
+        self.empty.clear_selection()
+        self.nearby.items.clear()
+        self.refresh_search()
+        self.receiver.restart.set()
+
+    def show_search(self):
+        self.detail.hide()
+        self.empty.show()
+        self.refresh_search()
+        if self.empty.rows:
+            next(iter(self.empty.rows.values())).setFocus()
+
+    def cancel_search(self):
+        if self.selected in self.samples:
+            self.empty.clear_selection()
+            self.empty.hide()
+            self.detail.show()
+            self.refresh_search()
+
+    def refresh_search(self):
+        self.nearby.expire(int(time()))
+        n = len(self.nearby.items)
+        self.add_sensor.setText("+ " + t("Aggiungi") + (f" ({n})" if n else ""))
+        self.add_sensor.setToolTip(t("Aggiungi termometri…"))
+        searching = not self.empty.isHidden()
+        self.add_sensor.setVisible(not searching)
+        self.retry.setVisible(searching or not self.radio_ok)
+        self.welcome.setVisible(not self.samples)
+        self.first_steps.setVisible(not self.samples)
+        self.count.setVisible(bool(self.samples))
+        self.rename_hint.setVisible(bool(self.samples))
+        if searching:
+            self.empty.refresh()
+
+    def hear(self, sample):
+        """Soltanto il ricevitore BLE alimenta la ricerca, prima del registro."""
+        key = sample.address
+        if self.closing or key in self.retired:
+            return
+        if key in self.samples:
+            self.observe(sample)
+            return
+        now = int(time())
+        if not isinstance(sample.rssi, int) or not -2 <= now - sample.at <= FRESH_SECONDS:
+            return
+        self.nearby.record(sample, now)
+        if key in self.qr_pending:
+            self.add_qr(key)
+        self.refresh_search()
+
+    def enroll_nearby(self, keys):
+        self.nearby.expire(int(time()))
+        if (self.closing or not keys or len(set(keys)) != len(keys)
+                or any(k not in self.nearby.items or k in self.samples or k in self.retired
+                       for k in keys)):
+            return False
+        chosen = [self.nearby.items[k] for k in keys]
+        try:
+            self.archive.enroll(chosen)
+        except sqlite3.Error:
+            logging.exception("Registrazione dei termometri")
+            return False
+        for sensor in chosen:
+            key = sensor.address
+            self.qr_pending.discard(key)
+            # La scelta resta valida se il segnale non è più abbastanza recente
+            # per stabilire una connessione. Mostra la scheda in attesa.
+            self.samples[key] = sensor
+            self.add_tile(sensor)
+            self.observe(sensor)
+        self.config.setValue("qr_wait", sorted(self.qr_pending))
+        self.select(chosen[0].address)
+        for sensor in chosen:
+            if sensor.model in HISTORY_MODELS:
+                self.recovery.unavailable(sensor, True)
+                if sensor.address in self.live and int(time()) - sensor.at <= FRESH_SECONDS:
+                    self.recovery.observe(sensor)
+        self.recover_if_ready()
+        if self.batch is None and self.recovery.pending:
+            self.footer.setText(self.recovery.message().lstrip(" ·"))
+        return True
+
     def add_tile(self, sample):
         key = sample.address
+        self.nearby.items.pop(key, None)
         tile = Tile()
         tile.clicked.connect(lambda checked=False: self.select(key))
         tile.rename_requested.connect(self.name.begin)
@@ -285,6 +383,7 @@ class Window(QMainWindow,ToolsMenu):
 
     def select(self, key):
         self.selected = key
+        self.cancel_search()
         self.tiles[key].setChecked(True)
         self.config.setValue("selected", key)
         self.update_tools()
@@ -619,6 +718,7 @@ class Window(QMainWindow,ToolsMenu):
         return key in self.live and 0 <= now-self.samples[key].at <= GAP
 
     def tick(self):
+        self.refresh_search()
         now = int(time())
         fahr = self.unit.isChecked()
         active = 0

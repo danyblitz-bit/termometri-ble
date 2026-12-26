@@ -192,6 +192,10 @@ def main():
             "GUIDA.md",
             "VERIFICA_FUNZIONI.md",
             "docs/termometri-ble.png",
+            "docs/ricerca.png",
+            "docs/README.md",
+            "docs/avvisi.png",
+            "docs/contatti.png",
             "termometri/assets/odd-studios.jpg",
             "packaging/windows/README.md",
         ):

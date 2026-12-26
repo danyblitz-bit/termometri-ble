@@ -1,21 +1,27 @@
-# Termometri BLE 2.3.2 · Documentazione per Windows
+# Termometri BLE 2.4.0 · Documentazione per Windows
 
-[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.3.2/Termometri-BLE-2.3.2-Windows-x64.exe) · [Release 2.3.2 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.3.2)
+[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.0/Termometri-BLE-2.4.0-Windows-x64.exe) · [Release 2.4.0 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0)
 
 | Per iniziare | Dove andare |
 |---|---|
 | Aprire l’app e collegare i termometri | [Avvio rapido](../README.md#avvio-rapido) |
 | Configurare avvisi, sincronizzazione e copie di sicurezza | [Guida all’uso](../GUIDA.md) |
-| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.3.2](../VERIFICA_FUNZIONI.md) |
+| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.4.0](../VERIFICA_FUNZIONI.md) |
 | Ricostruire il programma dai sorgenti | [Compilazione per Windows](../packaging/windows/README.md) |
+
+## Ricerca Bluetooth
+
+Al primo avvio l’app cerca automaticamente i termometri vicini. Se ne usi già uno, scegli **+ Aggiungi**. Puoi selezionare più schede in una volta sola. Nell’esempio il primo e il terzo termometro sono selezionati. Premi **Aggiungi (2)** per registrarli e richiedere il loro storico. Il secondo resta soltanto tra i risultati di ricerca.
+
+![Ricerca Bluetooth con tre termometri vicini e due selezionati](ricerca.png)
 
 ## Aggiornamenti su conferma
 
-La versione 2.3.2 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
+La versione 2.4.0 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
 
 ## Ripresa dopo lo standby
 
-Un annuncio ricevuto prima della sospensione può arrivare all’app quando il PC si riattiva. La versione 2.3.2 lo colloca nel grafico all’ora di ricezione fornita da Windows. Le letture in ritardo restano disponibili nello storico e nel CSV.
+Un annuncio ricevuto prima della sospensione può arrivare all’app quando il PC si riattiva. L’app lo colloca nel grafico all’ora di ricezione fornita da Windows. Le letture in ritardo restano disponibili nello storico e nel CSV.
 
 ## Recupero al ritorno del segnale
 
@@ -39,4 +45,4 @@ Fai clic su **Odd Studios** sotto i sensori per aprire la finestra dei contatti.
 
 ![Finestra dei contatti con logo Odd Studios, versione e indirizzo email](contatti.png)
 
-Le schermate sono state generate con Termometri BLE 2.3.2 usando esclusivamente dati dimostrativi.
+Le schermate sono state generate con Termometri BLE 2.4.0 usando esclusivamente dati dimostrativi.

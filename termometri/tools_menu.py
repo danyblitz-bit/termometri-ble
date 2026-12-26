@@ -22,6 +22,7 @@ class ToolsMenu:
         self.network_status.connect(self.network_update)
         self.tools = QPushButton("Strumenti  ")
         menu = QMenu(self.tools)
+        self.search_action = menu.addAction("Aggiungi termometri…", self.show_search)
         menu.addAction("Gestisci termometri…", self.devices)
         menu.addAction("Aggiungi da QR…", self.scan_qr)
         menu.addAction("Importa da TempPro Sensor…", self.import_temppro)
@@ -158,6 +159,8 @@ class ToolsMenu:
             self.footer.setText(
                 "Termometro archiviato o sostituito. Apri Gestisci termometri o Registro."
             )
+            return
+        if key in self.nearby.items and self.enroll_nearby([key]):
             return
         if key not in self.samples:
             self.qr_pending.add(key)

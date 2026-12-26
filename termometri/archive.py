@@ -36,6 +36,9 @@ class Archive:
             initialize_windows(self.db, self.path)
             self.backup_location = self.path.parent / "Backup" if self.path else None
             self.register = Register(self.db)
+            self.db.execute("""CREATE TABLE IF NOT EXISTS history_enrollment (
+                address TEXT PRIMARY KEY REFERENCES devices(address)
+            ) WITHOUT ROWID""")
             self.db.execute("""CREATE TABLE IF NOT EXISTS view_start(address TEXT PRIMARY KEY
                              REFERENCES devices(address),since INTEGER NOT NULL)""")
             self.checks = CheckLog(self.db)
@@ -122,9 +125,23 @@ class Archive:
         self.daily.invalidate(snapshot.address, 0, 2**63 - 1)
         return report
 
+    def enroll(self, samples):
+        """Conferma la selezione e l'eventuale prima sincronizzazione insieme."""
+        samples = tuple(samples)
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            for s in samples:
+                self.db.execute("INSERT INTO devices VALUES (?,?)", (s.address, s.model))
+                storage.put(self.db, s.address, s.at, s.celsius, s.humidity, s.battery, s.rssi)
+                if s.model in HISTORY_MODELS:
+                    self.db.execute("INSERT INTO history_enrollment VALUES (?)", (s.address,))
+        self.last.update((s.address, s) for s in samples)
+        self.refresh_views()
+
     def synced_sensors(self):
         rows = self.db.execute(
-            "SELECT address FROM sync_state UNION SELECT successor FROM replacements ORDER BY 1"
+            "SELECT address FROM sync_state UNION SELECT successor FROM replacements "
+            "UNION SELECT address FROM history_enrollment ORDER BY 1"
         )
         retired = self.register.retired()
         return tuple(self.last[k] for (k,) in rows if k in self.last and k not in retired

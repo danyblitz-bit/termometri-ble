@@ -382,7 +382,7 @@ class WindowTests(unittest.TestCase):
     def test_check_does_not_run_on_new_or_unreachable_devices(self):
         with patch("termometri.window.Download") as job:
             w=self.start()
-            w.receiver.send(self.one)
+            w.observe(self.one)
             w.check_due()
             job.assert_not_called()
             self.db.import_snapshot(self.history_packet(self.one,self.at-3600))
@@ -400,7 +400,7 @@ class WindowTests(unittest.TestCase):
         from test_cadence import series
         from termometri.register_dialog import TimingDialog
         w=self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
         self.db.checks.record(cadence.analyze(*series(12)))
         dialog=TimingDialog(w,self.db,w.selected)
         self.assertTrue(hasattr(dialog,"direct"))
@@ -417,7 +417,7 @@ class WindowTests(unittest.TestCase):
         w = self.start()
         self.assertTrue(w.empty.isVisible())
         for s in (self.one, self.one, self.two):
-            w.receiver.send(s)
+            w.observe(s)
         self.assertFalse(w.empty.isVisible())
         self.assertEqual(len(w.tiles), 2)
         self.assertEqual(w.count.text(), "Sensori attivi   2 / 2")
@@ -447,7 +447,7 @@ class WindowTests(unittest.TestCase):
 
     def test_settings_notification_and_signal_loss(self):
         w = self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
 
         # Esercita il salvataggio senza dipendere da una finestra in primo piano.
         def configure(dialog):
@@ -470,7 +470,7 @@ class WindowTests(unittest.TestCase):
 
     def test_settings_reject_invalid_then_cancel(self):
         w = self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
         dlg = Preferences(w, self.one, self.db.settings(self.one.address))
         dlg.fields[2].setText("120")
         dlg.accept()
@@ -480,7 +480,7 @@ class WindowTests(unittest.TestCase):
 
     def test_import_day_and_export_use_the_same_register(self):
         w = self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
         self.assertEqual(w.findChildren(QComboBox), [w.range])
         with patch("termometri.window.Download") as job:
             w.download.click()
@@ -529,8 +529,8 @@ class WindowTests(unittest.TestCase):
         settings = Settings("Casa", (0, 35, None, 80))
         self.db.save(self.one.address, settings)
         w = self.start()
-        w.receiver.send(self.one)
-        w.receiver.send(self.two)
+        w.observe(self.one)
+        w.observe(self.two)
         QTest.mouseClick(w.name.button, Qt.LeftButton)
         self.assertTrue(w.name.field.isVisible())
         self.assertEqual(w.name.field.selectedText(), "Casa")
@@ -566,8 +566,8 @@ class WindowTests(unittest.TestCase):
 
     def test_replacement_switches_view_and_undo_restores_both_tiles(self):
         w = self.start()
-        w.receiver.send(replace(self.one,at=self.at-86400))
-        w.receiver.send(self.two)
+        w.observe(replace(self.one,at=self.at-86400))
+        w.observe(self.two)
         self.assertTrue(hasattr(w, "register_button"))
         with patch("termometri.window.RegisterDialog") as dialog, patch("termometri.window.Download") as job:
             dialog.return_value.exec.return_value = True
@@ -589,7 +589,7 @@ class WindowTests(unittest.TestCase):
     def test_register_exposes_interval_diagnostics_without_editing(self):
         from termometri.register_dialog import RegisterDialog
         w=self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
         dialog=RegisterDialog(w,self.db,w.selected,True)
         self.assertTrue(hasattr(dialog,"timing_button"))
         with patch("termometri.register_dialog.TimingDialog") as view:
@@ -600,7 +600,7 @@ class WindowTests(unittest.TestCase):
 
     def test_long_view_shows_real_daily_ranges(self):
         w=self.start()
-        w.receiver.send(replace(self.one,at=self.at-86400*850))
+        w.observe(replace(self.one,at=self.at-86400*850))
         w.receiver.send(replace(self.one,celsius=25))
         w.range.setCurrentText("Tutto")
         self.assertTrue(w.temperature.plot.daily)
@@ -610,8 +610,8 @@ class WindowTests(unittest.TestCase):
 
     def test_rename_stays_with_original_sensor_on_switch(self):
         w = self.start()
-        w.receiver.send(self.one)
-        w.receiver.send(self.two)
+        w.observe(self.one)
+        w.observe(self.two)
         w.name.button.click()
         QTest.keyClicks(w.name.field, "Cucina")
         w.tiles[self.two.address].click()
@@ -622,7 +622,7 @@ class WindowTests(unittest.TestCase):
 
     def test_period_popup_contrast_with_dark_system_palette(self):
         w = self.start()
-        w.receiver.send(self.one)
+        w.observe(self.one)
         combo = w.range
         palette = combo.palette()
         palette.setColor(QPalette.Base, Qt.black)

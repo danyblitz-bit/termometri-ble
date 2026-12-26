@@ -182,6 +182,21 @@ Salva ZIP…|Save ZIP…|Enregistrer le ZIP…|ZIP speichern…|Guardar ZIP…
 Prima misura di ogni intervallo. Più CSV vengono salvati in uno ZIP.|First reading of each interval. Multiple CSV files are saved in one ZIP.|Première mesure par intervalle. Plusieurs CSV dans un ZIP.|Erster Messwert je Intervall. Mehrere CSVs in einer ZIP-Datei.|Primera medida de cada intervalo. Varios CSV se guardan en un ZIP.
 """
 LABELS+="\nCerca aggiornamenti…|Check for updates…|Rechercher des mises à jour…|Nach Updates suchen…|Buscar actualizaciones…"
+LABELS += """
+Bluetooth non disponibile · nuovo tentativo tra 10 s|Bluetooth unavailable · retrying in 10 s|Bluetooth indisponible · nouvel essai dans 10 s|Bluetooth nicht verfügbar · neuer Versuch in 10 s|Bluetooth no disponible · nuevo intento en 10 s
+Aggiungi termometri…|Add thermometers…|Ajouter des thermomètres…|Thermometer hinzufügen…|Añadir termómetros…
+Termometri vicini|Nearby thermometers|Thermomètres à proximité|Thermometer in der Nähe|Termómetros cercanos
+I tuoi termometri|Your thermometers|Vos thermomètres|Deine Thermometer|Tus termómetros
+Per riconoscere un termometro, confronta i valori con il display e avvicinalo al PC. Il segnale più forte ha un valore in dBm più vicino a zero.|To identify a thermometer, compare the readings with its display and move it closer to the PC. A stronger signal has a dBm value closer to zero.|Pour reconnaître un thermomètre, comparez les mesures avec son écran et rapprochez-le du PC. Plus le signal est fort, plus la valeur en dBm est proche de zéro.|Vergleiche die Werte mit der Anzeige und bringe das Thermometer näher an den PC. Je stärker das Signal ist, desto näher liegt der dBm-Wert bei null.|Compara los valores con la pantalla y acerca el termómetro al PC. Cuanto más fuerte sea la señal, más cerca de cero estará el valor en dBm.
+Seleziona i termometri da aggiungere. La ricerca continua.|Select the thermometers to add. Scanning continues.|Sélectionnez les thermomètres à ajouter. La recherche continue.|Wähle die gewünschten Thermometer aus. Die Suche läuft weiter.|Selecciona los termómetros que quieras añadir. La búsqueda continúa.
+Accendi i termometri e avvicinali al PC. Il primo segnale può richiedere un minuto.|Turn on your thermometers and move them closer to the PC. The first signal may take a minute.|Allumez les thermomètres et rapprochez-les du PC. Le premier signal peut prendre une minute.|Schalte die Thermometer ein und bringe sie näher an den PC. Das erste Signal kann eine Minute dauern.|Enciende los termómetros y acércalos al PC. La primera señal puede tardar un minuto.
+Cerco nuovi termometri…|Searching for new thermometers…|Recherche de nouveaux thermomètres…|Suche nach neuen Thermometern…|Buscando termómetros nuevos…
+I termometri già aggiunti o rimossi non compaiono qui.|Previously added or removed thermometers are hidden here.|Les thermomètres déjà ajoutés ou retirés sont masqués ici.|Bereits hinzugefügte oder entfernte Thermometer werden hier nicht angezeigt.|Los termómetros ya añadidos o retirados no aparecen aquí.
+Lo storico disponibile verrà scaricato automaticamente.|Available history will download automatically.|L’historique disponible sera téléchargé automatiquement.|Der verfügbare Verlauf wird automatisch geladen.|El historial disponible se descargará automáticamente.
+Elenco cambiato o salvataggio non riuscito. Controlla la selezione.|The list changed or saving failed. Check your selection.|La liste a changé ou l’enregistrement a échoué. Vérifiez la sélection.|Liste geändert oder Speichern fehlgeschlagen. Prüfe deine Auswahl.|La lista ha cambiado o no se pudo guardar. Revisa la selección.
+Con storico|With history|Avec historique|Mit Verlauf|Con historial
+Solo diretta|Live only|En direct uniquement|Nur Live-Daten|Solo en directo
+"""
 TABLE = {}
 for row in LABELS.splitlines():
     if not row.strip():
