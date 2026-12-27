@@ -1,12 +1,12 @@
-# Termometri BLE 2.4.1 · Documentazione per Windows
+# Termometri BLE 2.5.0 · Documentazione per Windows
 
-[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) · [Release 2.4.1 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1)
+[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.5.0/Termometri-BLE-2.5.0-Windows-x64.exe) · [Release 2.5.0 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.5.0)
 
 | Per iniziare | Dove andare |
 |---|---|
 | Aprire l’app e collegare i termometri | [Avvio rapido](../README.md#avvio-rapido) |
 | Configurare avvisi, sincronizzazione e copie di sicurezza | [Guida all’uso](../GUIDA.md) |
-| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.4.1](../VERIFICA_FUNZIONI.md) |
+| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.5.0](../VERIFICA_FUNZIONI.md) |
 | Ricostruire il programma dai sorgenti | [Compilazione per Windows](../packaging/windows/README.md) |
 
 ## Ricerca Bluetooth
@@ -14,6 +14,18 @@
 Al primo avvio l’app cerca automaticamente i termometri vicini. Se ne usi già uno, scegli **+ Aggiungi**. Puoi selezionare più schede in una volta sola. Nell’esempio il primo e il terzo termometro sono selezionati. Premi **Aggiungi (2)** per registrarli e richiedere il loro storico. Il secondo resta soltanto tra i risultati di ricerca.
 
 ![Ricerca Bluetooth con tre termometri vicini e due selezionati](ricerca.png)
+
+## Sostituzione di un termometro
+
+Apri **+ Aggiungi** e individua il **nuovo** termometro. Nell’esempio il nuovo dispositivo ha codice **D404**. Premi **Sostituisci…** sulla sua scheda. Il pulsante **Ripristina** accanto a Terrazzo serve a riattivare quel dispositivo rimosso.
+
+![Ricerca Bluetooth con le azioni Ripristina e Sostituisci su due termometri distinti](sostituisci.png)
+
+Scegli il vecchio termometro dalla lista, imposta il minuto del cambio e premi **Continua il registro**. Qui D404 prende il posto di A101 in Soggiorno dalle 16:30. Il grafico, il nome e gli avvisi rimangono quelli della stanza.
+
+![Conferma del cambio in Soggiorno, con scelta del termometro precedente e del minuto di passaggio](conferma.png)
+
+Se hai già aggiunto il nuovo dispositivo o devi annullare l’ultimo cambio, segui la [guida alla sostituzione](../GUIDA.md#quando-sostituisci-un-termometro).
 
 ## Ripristino di un termometro
 
@@ -23,7 +35,7 @@ Apri **+ Aggiungi** e attendi il segnale. Un termometro rimosso si riconosce dal
 
 ## Aggiornamenti su conferma
 
-La versione 2.4.1 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
+La versione 2.5.0 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
 
 ## Ripresa dopo lo standby
 
@@ -51,4 +63,4 @@ Fai clic su **Odd Studios** sotto i sensori per aprire la finestra dei contatti.
 
 ![Finestra dei contatti con logo Odd Studios, versione e indirizzo email](contatti.png)
 
-Le schermate sono state generate con Termometri BLE 2.4.1 usando esclusivamente dati dimostrativi.
+Le schermate sono state generate con Termometri BLE 2.5.0 usando esclusivamente dati dimostrativi.

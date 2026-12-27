@@ -194,6 +194,8 @@ def main():
             "docs/termometri-ble.png",
             "docs/ricerca.png",
             "docs/ripristino.png",
+            "docs/sostituisci.png",
+            "docs/conferma.png",
             "docs/README.md",
             "docs/avvisi.png",
             "docs/contatti.png",

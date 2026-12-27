@@ -103,6 +103,7 @@ class Archive:
         return True
 
     def settings(self, address):
+        address = self.register.settings_key(address)
         for p in reversed(self.register.periods(address)):
             row = self.db.execute(
                 "SELECT alias,low,high,dry,wet FROM preferences WHERE address=?", (p.address,)
@@ -112,6 +113,7 @@ class Archive:
         return Settings()
 
     def save(self, address, settings):
+        address = self.register.settings_key(address)
         with self.db:
             self.db.execute(
                 "INSERT OR REPLACE INTO preferences VALUES (?,?,?,?,?,?)",
@@ -125,16 +127,31 @@ class Archive:
         self.daily.invalidate(snapshot.address, 0, 2**63 - 1)
         return report
 
+    def _insert_device(self, sample):
+        self.db.execute("INSERT INTO devices VALUES (?,?)", (sample.address, sample.model))
+        storage.put(self.db, sample.address, sample.at, sample.celsius, sample.humidity,
+                    sample.battery, sample.rssi)
+        if sample.model in HISTORY_MODELS:
+            self.db.execute("INSERT INTO history_enrollment VALUES (?)", (sample.address,))
+
+    def replace_nearby(self, previous, sample, since):
+        """Una conferma, una transazione. La cache cambia solo dopo il commit."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if self.db.execute("SELECT 1 FROM devices WHERE address=?", (sample.address,)).fetchone():
+                raise ValueError("Il termometro è già registrato.")
+            self._insert_device(sample)
+            self.register.link(previous, sample.address, since, allow_archived=True)
+        self.last[sample.address] = sample
+        self.refresh_views()
+
     def enroll(self, samples):
         """Conferma la selezione e l'eventuale prima sincronizzazione insieme."""
         samples = tuple(samples)
         with self.db:
             self.db.execute("BEGIN IMMEDIATE")
             for s in samples:
-                self.db.execute("INSERT INTO devices VALUES (?,?)", (s.address, s.model))
-                storage.put(self.db, s.address, s.at, s.celsius, s.humidity, s.battery, s.rssi)
-                if s.model in HISTORY_MODELS:
-                    self.db.execute("INSERT INTO history_enrollment VALUES (?)", (s.address,))
+                self._insert_device(s)
         self.last.update((s.address, s) for s in samples)
         self.refresh_views()
 
@@ -170,12 +187,14 @@ class Archive:
         self.daily = DailyView()
 
     def visible_from(self, address):
+        address = self.register.settings_key(address)
         record=self.db.execute("SELECT since FROM view_start WHERE address=?",(address,)).fetchone()
         return record[0] if record else 0
 
     def set_visible_from(self,address,since):
         if address not in self.last or not isinstance(since,int) or since<0 or since%60:
             raise ValueError("Scegli una data valida.")
+        address = self.register.settings_key(address)
         with self.db:
             self.db.execute("INSERT OR REPLACE INTO view_start VALUES (?,?)",(address,since))
         self.refresh_views()

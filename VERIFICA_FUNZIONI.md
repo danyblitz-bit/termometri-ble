@@ -1,6 +1,16 @@
-# Termometri BLE 2.4.1 · Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.5.0 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-[Release 2.4.1 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+[Release 2.5.0 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.5.0) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+
+## Verifiche della versione 2.5.0
+
+| Controllo | Esito |
+|---|---|
+| Sostituzione dalla ricerca | Un TP351S fisico è stato rilevato come nuovo sensore in un profilo isolato con un vecchio dispositivo simulato. Il primo scaricamento ha ricevuto 28.800 campioni. |
+| Confine temporale | Nella prova radio, grafico e CSV hanno unito 120 minuti precedenti al cambio e 61 del nuovo dispositivo, escludendo dal registro della stanza i campioni del nuovo termometro anteriori al passaggio. |
+| Conservazione | In un’altra prova, su una copia di un registro reale e con un sostituto simulato, dopo la riapertura erano ancora presenti tutte le 72.622 osservazioni precedenti del sensore, il nome, le soglie e le opzioni degli avvisi. |
+| Preferenze e annullamento | Verificati cambio con un sostituto già configurato, due sostituzioni consecutive, modifica delle preferenze della stanza, ripristino delle impostazioni originali del sostituto e separazione dei registri. |
+| Identità e interruzioni | Verificati vecchio sensore archiviato, segnale scaduto, modello cambiato, orario non valido, trasferimento interrotto e annullamento prima della conferma. Un errore simulato durante il collegamento lascia intatto il registro e non aggiunge il nuovo dispositivo. |
 
 ## Verifiche della versione 2.4.1
 

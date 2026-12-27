@@ -200,6 +200,24 @@ Elenco cambiato o salvataggio non riuscito. Controlla la selezione.|The list cha
 Con storico|With history|Avec historique|Mit Verlauf|Con historial
 Solo diretta|Live only|En direct uniquement|Nur Live-Daten|Solo en directo
 """
+LABELS += """
+Scegli una stanza…|Choose a room…|Choisir une pièce…|Raum auswählen…|Elegir habitación…
+Termometro da sostituire|Thermometer to replace|Thermomètre à remplacer|Bisheriges Thermometer|Termómetro que se sustituye
+A partire dal|Starting at|À partir du|Ab|A partir del
+Continua il registro|Continue log|Poursuivre le registre|Verlauf fortsetzen|Continuar registro
+Annulla ultimo cambio|Undo last replacement|Annuler le dernier changement|Letzten Wechsel rückgängig machen|Deshacer el último cambio
+La stanza mantiene il nome, le soglie, gli avvisi e lo storico. Dal minuto scelto il grafico userà il nuovo termometro.|The room keeps its name, limits, alerts and history. The chart uses the new thermometer from the selected minute.|La pièce conserve son nom, ses seuils, ses alertes et son historique. Le graphique utilise le nouveau thermomètre à partir de la minute choisie.|Name, Grenzwerte, Alarme und Verlauf des Raums bleiben erhalten. Ab der gewählten Minute zeigt das Diagramm die Werte des neuen Thermometers.|La habitación conserva su nombre, límites, avisos e historial. El gráfico usa el nuevo termómetro a partir del minuto elegido.
+Il termometro non è più disponibile. Ripeti la ricerca.|The thermometer is no longer available. Scan again.|Le thermomètre n’est plus disponible. Relancez la recherche.|Das Thermometer ist nicht mehr verfügbar. Erneut suchen.|El termómetro ya no está disponible. Repite la búsqueda.
+La stanza non è più disponibile.|The room is no longer available.|La pièce n’est plus disponible.|Der Raum ist nicht mehr verfügbar.|La habitación ya no está disponible.
+Cambio non eseguito|Replacement failed|Changement non effectué|Wechsel fehlgeschlagen|No se realizó el cambio
+Scegli un minuto di passaggio già trascorso.|Choose a time no later than the current minute.|Choisissez une minute qui n’est pas dans le futur.|Wähle die aktuelle oder eine frühere Minute.|Elige el minuto actual o uno anterior.
+La data deve seguire la sostituzione precedente.|Choose a time after the last replacement.|La date doit suivre le dernier changement.|Wähle eine Zeit nach dem letzten Wechsel.|Elige una fecha posterior al último cambio.
+Il registro precedente non contiene misure prima della data scelta.|The previous thermometer has no readings before that time.|Aucune mesure de l’ancien thermomètre avant cette date.|Das bisherige Thermometer hat vor diesem Zeitpunkt keine Messwerte.|El termómetro anterior no tiene mediciones antes de esa fecha.
+Seleziona i termometri da aggiungere o premi Sostituisci per continuare il registro di una stanza.|Select thermometers to add or choose Replace to continue a room’s log.|Sélectionnez les thermomètres à ajouter ou choisissez Remplacer pour poursuivre l’historique d’une pièce.|Wähle neue Thermometer aus oder verwende Ersetzen, um den Raumverlauf fortzusetzen.|Selecciona los termómetros que quieras añadir o pulsa Sustituir para continuar el registro de una habitación.
+"""
+LABELS += """
+Per cambiare termometro usa Sostituisci. Per riattivare lo stesso, usa Ripristina.|Choose Replace to switch thermometers. Choose Restore to reactivate the same one.|Choisissez Remplacer pour changer de thermomètre ou Restaurer pour réactiver le même.|Zum Wechseln Ersetzen wählen. Zum Reaktivieren desselben Thermometers Wiederherstellen wählen.|Pulsa Sustituir para cambiar de termómetro o Restaurar para reactivar el mismo.
+"""
 TABLE = {}
 for row in LABELS.splitlines():
     if not row.strip():

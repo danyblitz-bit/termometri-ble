@@ -1,12 +1,12 @@
-# Guida a Termometri BLE 2.4.1 per Windows
+# Guida a Termometri BLE 2.5.0 per Windows
 
-[Release 2.4.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.5.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.5.0) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.5.0/Termometri-BLE-2.5.0-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
 Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
 
@@ -31,7 +31,7 @@ I termometri già in elenco restano disponibili dopo l’aggiornamento.
 
 Il riconoscimento usa l’indirizzo Bluetooth completo, l’eventuale canale e il modello. Se il termometro ha una memoria compatibile, l’app recupera i campioni ancora disponibili dall’ultima sincronizzazione. Se il segnale si è interrotto, attende il prossimo annuncio. Le variazioni trasmesse solo in diretta durante l’assenza non sono recuperabili.
 
-Puoi anche usare **Strumenti → Gestisci termometri… → Ripristina** senza attendere il segnale. La sostituzione di un dispositivo nel **Registro** resta un’operazione distinta. Il vecchio termometro sostituito rimane escluso dalla ricerca per preservare la continuità dello storico della stanza.
+Puoi anche usare **Strumenti → Gestisci termometri… → Ripristina** senza attendere il segnale. Se hai comprato un altro dispositivo, usa **Sostituisci…** sulla scheda di quello nuovo. Il vecchio termometro sostituito rimane escluso dalla ricerca per preservare la continuità dello storico della stanza.
 
 ## Controllare e installare un aggiornamento
 
@@ -110,9 +110,22 @@ La compatibilità aggiuntiva delle stazioni con più canali e dei formati di ret
 
 ## Quando sostituisci un termometro
 
-Accendi il nuovo sensore e attendi che compaia nell’elenco. Seleziona il vecchio termometro, apri **Registro** e scegli il sostituto. Imposta il primo minuto di utilizzo nella stanza e conferma con **Sostituisci**. La curva e il CSV comprendono il vecchio fino al minuto precedente e il nuovo dal passaggio. I record fisici rimangono nel database, anche quelli fuori dagli intervalli selezionati. Un nome uguale non collega automaticamente i dispositivi.
+Se il vecchio termometro si guasta puoi continuare il registro della stanza con un altro dispositivo. Il vecchio può essere spento, fuori portata o già rimosso dalla lista.
 
-Il vecchio termometro esce dall’elenco attivo e dalle sincronizzazioni. Il nuovo mantiene le proprie preferenze se già impostate. Altrimenti eredita il nome della stanza, con gli avvisi inizialmente disattivati. Puoi aprire **Registro** sul nuovo sensore e usare **Annulla ultimo cambio** per separare i due registri. La sostituzione richiede indirizzi diversi e un termometro sostitutivo compatibile non già collegato ad altri registri.
+1. Accendi il nuovo sensore e apri **+ Aggiungi**. Se l’elenco è vuoto, **Termometri vicini** è già aperto.
+2. Sulla scheda del nuovo dispositivo premi **Sostituisci…**. Puoi usarlo direttamente, senza spuntare la casella e senza aggiungerlo prima.
+3. In **Termometro da sostituire**, scegli la stanza del vecchio sensore. Controlla il nome, il modello e il codice. Una stanza rimossa dalla lista è indicata come **Archiviato**.
+4. In **A partire dal**, imposta il primo minuto di utilizzo del nuovo termometro nella stanza. Premi **Continua il registro**. Fino alla conferma puoi annullare senza salvare il nuovo dispositivo.
+
+**Esempio.** Se il cambio avviene alle 16:30, il grafico e il CSV usano il vecchio termometro fino alle 16:29 comprese e quello nuovo dalle 16:30. Anche se la memoria del nuovo contiene misure precedenti, queste restano fuori dalla curva della stanza. Le osservazioni originali rimangono nel database. I minuti in cui nessun sensore ha registrato nella stanza possono restare vuoti.
+
+**Impostazioni della stanza.** Il cambio mantiene nome, limiti di temperatura e umidità, attivazione degli avvisi, batteria scarica, assenza del segnale, suono e inizio della vista. Se avevi nascosto una parte dello storico, **Registro → Ripristina tutto lo storico** la rende di nuovo visibile. Puoi sostituire il termometro più volte senza separare i periodi precedenti.
+
+**Dati del dispositivo.** Il modello, l’indirizzo Bluetooth, la carica, la potenza del segnale e i riferimenti temporali restano specifici di ciascun apparecchio. Il nuovo sensore usa il proprio orario di campionamento. Il cambio non invia al dispositivo comandi per l’orologio o il cicalino. La memoria viene richiesta automaticamente se supportata.
+
+**Se hai già aggiunto il nuovo termometro**, seleziona il vecchio, apri **Registro → Cambio di termometro**, scegli un sostituto libero da altri collegamenti, imposta la data e premi **Sostituisci… → Continua il registro**. Il risultato è lo stesso. Due dispositivi con lo stesso nome restano separati finché non confermi un cambio.
+
+**Per annullare**, seleziona il nuovo termometro e scegli **Registro → Annulla ultimo cambio**. I due registri tornano separati. Le modifiche fatte alle impostazioni della stanza restano con la stanza, mentre il sostituto ritrova le sue preferenze precedenti. Se il vecchio era archiviato, torna archiviato. I cambi già effettuati con versioni precedenti alla 2.5.0 conservano le impostazioni esistenti all’aggiornamento.
 
 ## Archivio e copie
 

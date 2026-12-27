@@ -24,6 +24,13 @@ class HistoryBatch:
     def finished(self):
         return self.index == len(self.sensors)
 
+    def skip_pending(self, address):
+        """Conserva i trasferimenti conclusi e quello in corso."""
+        cut = self.index + 1
+        self.sensors = self.sensors[:cut] + tuple(
+            s for s in self.sensors[cut:] if s.address != address
+        )
+
     def progress(self, text):
         prefix = f"Storico {self.index+1}/{len(self.sensors)}  ·  " if self.automatic else ""
         return f"{prefix}{self.current.code}  ·  {text}"

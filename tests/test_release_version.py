@@ -45,7 +45,8 @@ class ReleaseVersionTest(TestCase):
         docs = ROOT / "docs"
         page = (docs / "README.md").read_text(encoding="utf-8")
         self.assertIn(CONTACT, page)
-        for name in ("termometri-ble.png", "avvisi.png", "contatti.png", "ricerca.png", "ripristino.png"):
+        for name in ("termometri-ble.png", "avvisi.png", "contatti.png", "ricerca.png",
+                     "ripristino.png", "sostituisci.png", "conferma.png"):
             self.assertIn(f"]({name})", page)
             self.assertTrue((docs / name).is_file())
 

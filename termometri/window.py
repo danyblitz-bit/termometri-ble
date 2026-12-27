@@ -364,6 +364,26 @@ class Window(QMainWindow,ToolsMenu):
                     self.empty.rows[other].setChecked(True)
         return True
 
+    def replacement_candidates(self):
+        return [k for k in self.archive.register.rooms() if k in self.archive.last]
+
+    def replace_nearby(self, previous, offered, since):
+        """Ricontrolla identità e presenza dopo la scelta della stanza."""
+        self.nearby.expire(int(time()))
+        key = offered.address
+        sample = self.nearby.items.get(key)
+        if (self.closing or not sample or sample.model != offered.model
+                or key in self.samples or key in self.retired):
+            raise ValueError("Il termometro non è più disponibile. Ripeti la ricerca.")
+        if self.device_busy:
+            raise ValueError("Attendi la fine del trasferimento e riprova.")
+        if previous not in self.replacement_candidates():
+            raise ValueError("La stanza non è più disponibile.")
+        self.archive.replace_nearby(previous, sample, since)
+        self.qr_pending.discard(key)
+        self.config.setValue("qr_wait", sorted(self.qr_pending))
+        self.apply_change("replace", previous, key, sample)
+
     def enroll_nearby(self, keys):
         self.nearby.expire(int(time()))
         if (self.closing or not keys or len(set(keys)) != len(keys)
@@ -520,7 +540,7 @@ class Window(QMainWindow,ToolsMenu):
                 error = str(exc)
         if checking:
             code=batch.current.code
-        elif isinstance(error, SensorUnavailable):
+        elif isinstance(error, SensorUnavailable) and batch.current.address not in self.retired:
             self.recovery.unavailable(batch.current, batch.automatic)
         else:
             self.recovery.resolved(batch.current.address)
@@ -561,14 +581,23 @@ class Window(QMainWindow,ToolsMenu):
         try:
             if action == "replace":
                 self.archive.register.replace(key,new,since)
-                self.recovery.resolved(key)
             else:
                 new = self.archive.register.undo(key)
         except (ValueError,sqlite3.Error) as exc:
             QMessageBox.warning(self,"Cambio non eseguito",str(exc))
             return
+        self.apply_change(action, key, new)
+
+    def apply_change(self, action, key, new, discovered=None):
         self.retired = self.archive.register.retired()
         self.archive.refresh_views()
+        if action == "replace":
+            self.recovery.resolved(key)
+            self.nearby.items.pop(key, None)
+            self.last_advert.pop(key, None)
+            self.out_of_range.discard(key)
+            if self.batch is not None:
+                self.batch.skip_pending(key)
         self.live.difference_update(self.retired)
         for address in self.retired.intersection(self.tiles):
             tile = self.tiles.pop(address)
@@ -585,18 +614,32 @@ class Window(QMainWindow,ToolsMenu):
                 self.samples[address]=sample
                 self.add_tile(sample)
             self.preferences[address]=self.archive.settings(address)
+        # Annullando un cambio da un sensore archiviato, quello torna archiviato.
+        if new in self.retired:
+            new = key
         self.select(new)
-        self.range.setCurrentIndex(0)
         self.set_sources(self.sources)
+        if discovered is not None and int(time()) - discovered.at <= FRESH_SECONDS:
+            self.observe(discovered)
+        else:
+            # Ricalcola gli avvisi del sensore che ha cambiato profilo, anche dopo Annulla.
+            affected = new if action == "replace" else key
+            self.alerts.pop(affected, None)
+            if self.is_current(affected, int(time())):
+                self.evaluate(self.samples[affected])
+            self.tick()
         if action=="replace" and self.clocks.pending(self.archive.last[key]):
             self.clocks.cancel(self.archive.last[key])
+        if action != "replace":
+            if new != key and any(s.address == new for s in self.archive.synced_sensors()):
+                self.recovery.schedule(self.samples[new], ready=False)
+            return
         if self.samples[new].model not in HISTORY_MODELS:
             self.footer.setText("Cambio registrato · Raccolta in diretta")
             return
-        if action == "replace" and new in self.live:
-            self.begin_batch(HistoryBatch((self.samples[new],),automatic=True))
-        elif action == "replace":
-            self.recovery.unavailable(self.samples[new],True)
+        self.recovery.schedule(self.samples[new], ready=self.is_current(new, int(time())))
+        self.recover_if_ready()
+        if self.batch is None:
             self.footer.setText("Cambio registrato"+self.recovery.message())
 
     def save_settings(self, key, settings):

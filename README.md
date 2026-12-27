@@ -1,14 +1,14 @@
-# Termometri BLE 2.4.1 per Windows
+# Termometri BLE 2.5.0 per Windows
 
 **Un’alternativa a TempPro Sensor per Android per chi vuole leggere i termometri direttamente dal PC.** L’app usa il Bluetooth Low Energy di Windows per mostrare temperatura, umidità e batteria, recuperare la memoria dei sensori e inviare avvisi. Per i modelli Bluetooth compatibili bastano il PC e i termometri, senza telefono, emulatore Android o account TempPro.
 
-**[Scarica Termometri BLE 2.4.1 per Windows x64 (.exe)](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe)**
+**[Scarica Termometri BLE 2.5.0 per Windows x64 (.exe)](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.5.0/Termometri-BLE-2.5.0-Windows-x64.exe)**
 
-**Novità della 2.4.1** · Se hai rimosso un termometro, apri **+ Aggiungi**. Quando torna a portata, la ricerca Bluetooth lo mostra con il nome salvato. Premi **Ripristina** per riprendere la registrazione con le tue impostazioni e tutto lo storico. [Guarda la schermata di ripristino](docs/README.md#ripristino-di-un-termometro).
+**Novità della 2.5.0** · Se si rompe un termometro, apri **+ Aggiungi** e premi **Sostituisci…** accanto a quello nuovo. Scegli la stanza e il minuto del cambio. Il nome, le soglie, gli avvisi e lo storico restano insieme. [Guarda i passaggi](docs/README.md#sostituzione-di-un-termometro).
 
 Basta aprire il file scaricato. Python, l’interfaccia grafica e le librerie Bluetooth sono inclusi. Non servono installazione, account o privilegi amministrativi per usare il programma.
 
-[Release 2.4.1 e SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1) · [Avvio rapido](#avvio-rapido) · [Guida completa](GUIDA.md) · [Confronto con TempPro Sensor 4.6 e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.5.0 e SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.5.0) · [Avvio rapido](#avvio-rapido) · [Guida completa](GUIDA.md) · [Confronto con TempPro Sensor 4.6 e verifiche](VERIFICA_FUNZIONI.md)
 
 ![Termometri BLE su Windows con tre sensori, stato delle batterie e grafici di temperatura e umidità nelle ultime 24 ore](docs/termometri-ble.png)
 
@@ -49,6 +49,7 @@ Il vantaggio riguarda il **dettaglio temporale delle osservazioni**. La precisio
 | Storico automatico | L’app scarica la memoria dei modelli compatibili quando li aggiungi e recupera i minuti mancanti all’avvio e al ritorno del segnale. |
 | Ripristino | In **Termometri vicini**, un sensore rimosso ha il pulsante **Ripristina**. La raccolta riparte solo dopo la conferma. |
 | Avvisi | Imposta limiti indipendenti e ricevi notifiche di batteria scarica e perdita di segnale. **Messaggi** conserva gli avvisi anche se Windows li silenzia. |
+| Sostituzione | Con **Sostituisci…** puoi continuare il registro della stanza anche se il vecchio termometro è spento o rimosso. Per tornare indietro usa **Registro → Annulla ultimo cambio**. |
 | Archivio pluriennale | Consulta il calendario, i minimi e i massimi. Puoi sostituire un termometro e conservare lo storico della stanza. |
 | Importazione ed esportazione | Importa archivi TempPro compatibili ed esporta uno o più registri per periodo e frequenza, con CSV, ZIP o email. |
 | Copie di sicurezza | I dati restano sul PC in SQLite. L’app crea copie locali automatiche e permette di salvarne una su un altro disco. |
@@ -65,7 +66,7 @@ Termometri BLE è un progetto indipendente. Per configurare la rete Wi-Fi, ammin
 
 ## Avvio rapido
 
-Su un PC Windows x64 con Bluetooth Low Energy, scarica [Termometri-BLE-2.4.1-Windows-x64.exe](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) e avvialo con un doppio clic. Puoi tenerlo nella cartella che preferisci. I file ZIP denominati *Source code* nella pagina delle release sono destinati a chi lavora sui sorgenti.
+Su un PC Windows x64 con Bluetooth Low Energy, scarica [Termometri-BLE-2.5.0-Windows-x64.exe](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.5.0/Termometri-BLE-2.5.0-Windows-x64.exe) e avvialo con un doppio clic. Puoi tenerlo nella cartella che preferisci. I file ZIP denominati *Source code* nella pagina delle release sono destinati a chi lavora sui sorgenti.
 
 1. Accendi i termometri e attiva il Bluetooth del PC. Al primo avvio si apre **Termometri vicini**. Se ne usi già altri, scegli **+ Aggiungi**.
 2. Confronta modello, codice e valori con il display. Spunta uno o più termometri e premi **Aggiungi**. L’app scarica lo storico disponibile, un sensore alla volta. Il QR è facoltativo.
@@ -80,9 +81,9 @@ Puoi aprire il logo e i [contatti di Odd Studios](GUIDA.md#contatti-di-odd-studi
 
 Dalla versione 2.3.0, l’app controlla all’avvio l’ultima release stabile di questo repository. Puoi controllare anche da **Strumenti → Cerca aggiornamenti…**. Se c’è una versione nuova, scegli **Aggiorna e riavvia** oppure **Più tardi**. L’EXE viene scaricato solo dopo il consenso. Il programma verifica la firma del progetto e il contenuto del download, prova il nuovo eseguibile con dati temporanei e aspetta che siano concluse le comunicazioni Bluetooth in corso. Mantiene il percorso del file, il registro e le preferenze.
 
-Se usi una versione precedente alla 2.3.0, [scarica una prima volta la versione corrente](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) e avviala dopo aver chiuso la precedente. Per gli aggiornamenti successivi usa una cartella scrivibile dal tuo account, ad esempio una cartella personale. Chi avvia dai sorgenti riceve il collegamento alla release e mantiene intatti i sorgenti.
+Se usi una versione precedente alla 2.3.0, [scarica una prima volta la versione corrente](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.5.0/Termometri-BLE-2.5.0-Windows-x64.exe) e avviala dopo aver chiuso la precedente. Per gli aggiornamenti successivi usa una cartella scrivibile dal tuo account, ad esempio una cartella personale. Chi avvia dai sorgenti riceve il collegamento alla release e mantiene intatti i sorgenti.
 
-**Firma e avvisi Windows.** L’EXE è firmato con un certificato autoemesso dal progetto. L’applicazione usa la chiave pubblica incorporata per verificare la firma di ogni aggiornamento. Il certificato non attesta l’identità del produttore presso un’autorità pubblica. Windows può mostrare un avviso al primo avvio. Consulta la [spiegazione di Microsoft su SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) e le [impronte della versione pubblicata](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1).
+**Firma e avvisi Windows.** L’EXE è firmato con un certificato autoemesso dal progetto. L’applicazione usa la chiave pubblica incorporata per verificare la firma di ogni aggiornamento. Il certificato non attesta l’identità del produttore presso un’autorità pubblica. Windows può mostrare un avviso al primo avvio. Consulta la [spiegazione di Microsoft su SmartScreen](https://learn.microsoft.com/en-us/windows/apps/package-and-deploy/smartscreen-reputation) e le [impronte della versione pubblicata](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.5.0).
 
 ## Avvio dai sorgenti
 

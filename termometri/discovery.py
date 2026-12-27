@@ -60,6 +60,9 @@ class Result(QPushButton):
         row.addLayout(right)
         for child in self.findChildren(QWidget):
             child.setAttribute(Qt.WA_TransparentForMouseEvents)
+        self.replace_button = QPushButton()
+        self.replace_button.setCursor(Qt.PointingHandCursor)
+        row.addWidget(self.replace_button)
 
     def display(self, sample, fahr):
         if self.model != sample.model:
@@ -71,6 +74,8 @@ class Result(QPushButton):
         self.reading.setText(f"{number(sample.celsius, fahr)} {unit}   ·   {sample.humidity} %")
         self.signal.setText(f"{sample.rssi} dBm")
         self.setToolTip(sample.address)
+        self.replace_button.setText(t("Sostituisci…"))
+        self.replace_button.setAccessibleName(f"{t('Sostituisci…')} {sample.model} · {sample.code}")
         self.setAccessibleName(" · ".join(w.text() for w in
                                           (self.title, self.details, self.reading, self.signal)))
 
@@ -203,15 +208,24 @@ class SearchPanel(QFrame):
                 else:
                     row = Result()
                     row.toggled.connect(self.count_changed)
+                    row.replace_button.clicked.connect(
+                        lambda checked=False, k=key: self.start_replacement(k)
+                    )
                     self.choices.insertWidget(self.choices.count() - 1, row)
                 group[key] = row
                 row.show()
             row.display(sample, w.unit.isChecked())
+            if not saved:
+                row.replace_button.setVisible(bool(w.samples or w.retired))
         self.list.setVisible(bool(current))
         self.wait.setVisible(not current)
         self.wait.setText(t("Cerco termometri…") if w.radio_ok else w.state.text())
-        if self.restores:
+        if self.restores and self.rows:
+            self.info.setText(t("Per cambiare termometro usa Sostituisci. Per riattivare lo stesso, usa Ripristina."))
+        elif self.restores:
             self.info.setText(t("Ripristina un termometro rimosso o seleziona quelli nuovi."))
+        elif current and (w.samples or w.retired):
+            self.info.setText(t("Seleziona i termometri da aggiungere o premi Sostituisci per continuare il registro di una stanza."))
         elif current:
             self.info.setText(t("Seleziona i termometri da aggiungere. La ricerca continua."))
         else:
@@ -227,6 +241,18 @@ class SearchPanel(QFrame):
         self.add.setVisible(bool(self.rows) or not self.restores)
         self.cancel.setVisible(bool(w.samples))
         self.count_changed()
+
+    def start_replacement(self, key):
+        from .replacement import ReplacementDialog
+
+        w = self.window_ref
+        w.refresh_search()
+        sensor = w.nearby.items.get(key)
+        if sensor is None or key in w.retired or key in w.samples:
+            return
+        dialog = ReplacementDialog(w, sensor)
+        dialog.setAttribute(Qt.WA_DeleteOnClose)
+        dialog.open()
 
     def restore_saved(self, key):
         if not self.window_ref.restore_nearby(key):

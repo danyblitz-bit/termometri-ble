@@ -140,6 +140,32 @@ def verify(evidence, radio):
                         or window.worker is not None or db.summary(key)[0] < 1):
                     raise RuntimeError("Ripristino del termometro non riuscito")
                 evidence["restore"] = True
+                # Il secondo sensore è sintetico e il registro è temporaneo.
+                # Nessuna connessione viene avviata durante questa prova.
+                from .replacement import ReplacementDialog
+                from .archive import Settings
+                from PySide6.QtCore import QDateTime
+                window.recovery.resolved(key)
+                old = Sample("00:00:00:00:FE:01", "TP349", int(time())-240, 20.1, 53, 2, -60)
+                new = replace(old, address="00:00:00:00:FE:02", at=int(time()))
+                room = Settings("Sala", (-10, 40, 10, 98), False, False, True, False)
+                window.observe(old)
+                window.save_settings(old.address, room)
+                window.show_search()
+                window.hear(new)
+                window.empty.rows[new.address].replace_button.click()
+                dlg = window.findChild(ReplacementDialog)
+                dlg.previous.setCurrentIndex(dlg.previous.findData(old.address))
+                dlg.since.setDateTime(QDateTime.fromSecsSinceEpoch(new.at))
+                window.device_busy = False
+                dlg.confirm.click()
+                window.device_busy = True
+                if (window.worker is not None or window.selected != new.address
+                        or window.preferences[new.address] != room
+                        or db.summary(new.address)[0] != 2 or old.address in window.tiles):
+                    raise RuntimeError("Cambio di termometro non riuscito")
+                evidence["replacement"] = True
+                window.select(key)
                 app.processEvents()
                 if (
                     not window.selected

@@ -27,7 +27,7 @@ from .backups import backup_database
 from .cadence import comparison, bounds
 from .verified import END
 from .widgets import label, MUTED, TEAL
-from .language import locale
+from .language import locale, t
 
 
 def stamp(at):
@@ -235,7 +235,7 @@ class RegisterDialog(QDialog):
         form.addLayout(rows)
         if self.target.count() == 1:
             form.addWidget(
-                label("Accendi un nuovo termometro e attendi che compaia nell’elenco.", 13, MUTED)
+                label("Usa + Aggiungi e scegli Sostituisci dalla ricerca Bluetooth.", 13, MUTED)
             )
         buttons = QHBoxLayout()
         if len(self.periods) > 1:
@@ -289,10 +289,11 @@ class RegisterDialog(QDialog):
         ask.setText(
             f"Continuare il registro di {self.describe(self.key)} con "
             f"{self.describe(new)} dal {stamp(at)}?\n\n"
-            "Il vecchio termometro uscirà dall’elenco attivo. Potrai annullare il cambio."
+            "Il nuovo userà il nome, le soglie, gli avvisi e lo storico della stanza. "
+            "Se annulli il cambio, il sostituto ritroverà le sue impostazioni."
         )
-        accept = ask.addButton("Continua il registro", QMessageBox.AcceptRole)
-        cancel = ask.addButton("Annulla", QMessageBox.RejectRole)
+        accept = ask.addButton(t("Continua il registro"), QMessageBox.AcceptRole)
+        cancel = ask.addButton(t("Annulla"), QMessageBox.RejectRole)
         ask.setDefaultButton(cancel)
         ask.exec()
         if ask.clickedButton() is accept:
