@@ -76,7 +76,11 @@ class SignalRecovery:
         if batch and any(s.address == sample.address for s in batch.sensors[batch.index:]):
             return
         if any(s.address == sample.address and s.model == sample.model for s in synced_sensors()):
-            self.pending[sample.address] = PendingSensor(sample, 0, 0, ready=True)
+            self.schedule(sample, ready=True)
+
+    def schedule(self, sensor, *, ready):
+        """La prima richiesta in coda non è un tentativo fallito."""
+        self.pending.setdefault(sensor.address, PendingSensor(sensor, 0, 0, ready=ready))
 
     def unavailable(self, sensor, automatic):
         previous = self.pending.get(sensor.address)

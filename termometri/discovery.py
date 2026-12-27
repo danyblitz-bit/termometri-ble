@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QCheckBox, QFrame, QHBoxLayout, QPushButton, QScr
 
 from .language import t
 from .protocol import HISTORY_MODELS, number
-from .widgets import label, MUTED, TEAL, INK
+from .widgets import label, set_short, MUTED, TEAL, INK
 
 VISIBLE_SECONDS = 90
 
@@ -75,12 +75,58 @@ class Result(QPushButton):
                                           (self.title, self.details, self.reading, self.signal)))
 
 
+class SavedResult(QFrame):
+    """Una scheda già presente nel registro ha un comando separato dalla selezione."""
+
+    def __init__(self, sample, alias, panel):
+        super().__init__()
+        self.setObjectName("card")
+        self.setMinimumHeight(104)
+        box = QVBoxLayout(self)
+        box.setContentsMargins(15, 11, 15, 11)
+        top = QHBoxLayout()
+        self.title = label("", 16, INK, True)
+        self.title.setProperty("userText", True)
+        self.alias = alias
+        top.addWidget(self.title, 1)
+        self.reading = label("", 15, TEAL, True)
+        top.addWidget(self.reading)
+        box.addLayout(top)
+        bottom = QHBoxLayout()
+        text = QVBoxLayout()
+        self.status = label("", 13, TEAL, True)
+        self.details = label("", 13, MUTED)
+        text.addWidget(self.status)
+        text.addWidget(self.details)
+        bottom.addLayout(text, 1)
+        self.restore = QPushButton()
+        self.restore.setObjectName("confirmSensors")
+        self.restore.setCursor(Qt.PointingHandCursor)
+        key = sample.address
+        self.restore.clicked.connect(lambda: panel.restore_saved(key))
+        bottom.addWidget(self.restore)
+        box.addLayout(bottom)
+        self.setToolTip(key)
+
+    def display(self, sample, fahr):
+        name = self.alias or f"{sample.model} · {sample.code}"
+        set_short(self.title, name, 210)
+        self.status.setText(t("Rimosso · Storico conservato"))
+        model = f"{sample.model} · {sample.code} · " if self.alias else ""
+        self.details.setText(f"{model}{sample.rssi} dBm")
+        unit = "°F" if fahr else "°C"
+        self.reading.setText(f"{number(sample.celsius, fahr)} {unit}   ·   {sample.humidity} %")
+        self.restore.setText(t("Ripristina"))
+        self.restore.setAccessibleName(f"{t('Ripristina')} {name} · {sample.code}")
+
+
 class SearchPanel(QFrame):
     def __init__(self, window):
         super().__init__()
         self.setObjectName("empty")
         self.window_ref = window
         self.rows = {}
+        self.restores = {}
         self.issue = False
         box = QVBoxLayout(self)
         box.setContentsMargins(22, 21, 22, 20)
@@ -139,35 +185,53 @@ class SearchPanel(QFrame):
     def refresh(self):
         w = self.window_ref
         current = w.nearby.items
-        for key in list(self.rows):
-            if key not in current:
-                row = self.rows.pop(key)
-                self.choices.removeWidget(row)
-                row.hide()
-                row.deleteLater()
+        for group, archived in ((self.rows, False), (self.restores, True)):
+            for key in list(group):
+                if key not in current or (key in w.retired) != archived:
+                    row = group.pop(key)
+                    self.choices.removeWidget(row)
+                    row.hide()
+                    row.deleteLater()
         for key, sample in current.items():
-            row = self.rows.get(key)
+            saved = key in w.retired
+            group = self.restores if saved else self.rows
+            row = group.get(key)
             if row is None:
-                row = self.rows[key] = Result()
-                row.toggled.connect(self.count_changed)
-                self.choices.insertWidget(self.choices.count() - 1, row)
+                if saved:
+                    row = SavedResult(sample, w.archive.settings(key).alias, self)
+                    self.choices.insertWidget(len(self.restores), row)
+                else:
+                    row = Result()
+                    row.toggled.connect(self.count_changed)
+                    self.choices.insertWidget(self.choices.count() - 1, row)
+                group[key] = row
                 row.show()
             row.display(sample, w.unit.isChecked())
         self.list.setVisible(bool(current))
         self.wait.setVisible(not current)
-        self.wait.setText(t("Cerco nuovi termometri…") if w.radio_ok else w.state.text())
-        if current:
+        self.wait.setText(t("Cerco termometri…") if w.radio_ok else w.state.text())
+        if self.restores:
+            self.info.setText(t("Ripristina un termometro rimosso o seleziona quelli nuovi."))
+        elif current:
             self.info.setText(t("Seleziona i termometri da aggiungere. La ricerca continua."))
         else:
             self.info.setText(t("Accendi i termometri e avvicinali al PC. Il primo segnale può richiedere un minuto."))
         if self.issue:
             self.note.setText(t("Elenco cambiato o salvataggio non riuscito. Controlla la selezione."))
+        elif self.restores:
+            self.note.setText(t("Il ripristino mantiene nome, impostazioni e storico."))
         elif current:
             self.note.setText(t("Lo storico disponibile verrà scaricato automaticamente."))
         else:
-            self.note.setText(t("I termometri già aggiunti o rimossi non compaiono qui."))
+            self.note.setText(t("Qui trovi i termometri nuovi e quelli rimossi dalla lista."))
+        self.add.setVisible(bool(self.rows) or not self.restores)
         self.cancel.setVisible(bool(w.samples))
         self.count_changed()
+
+    def restore_saved(self, key):
+        if not self.window_ref.restore_nearby(key):
+            self.issue = True
+            self.refresh()
 
     def confirm(self):
         keys = self.checked()

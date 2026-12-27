@@ -122,6 +122,24 @@ def verify(evidence, radio):
                 if not window.selected or window.worker is not None:
                     raise RuntimeError("Selezione Bluetooth non riuscita")
                 evidence["discovery"] = True
+                # Riproduce l'annuncio nel solo registro temporaneo.
+                from dataclasses import replace
+                key = window.selected
+                sample = window.samples[key]
+                window.rename_sensor(key, "Prova BLE")
+                window.device_busy = False
+                if not window.set_archived(key, True):
+                    raise RuntimeError("Rimozione di prova non riuscita")
+                window.device_busy = True
+                window.hear(replace(sample, at=int(time())))
+                saved = window.empty.restores.get(key)
+                if not saved or saved.title.text() != "Prova BLE":
+                    raise RuntimeError("Termometro rimosso non riconosciuto")
+                saved.restore.click()
+                if (window.selected != key or window.preferences[key].alias != "Prova BLE"
+                        or window.worker is not None or db.summary(key)[0] < 1):
+                    raise RuntimeError("Ripristino del termometro non riuscito")
+                evidence["restore"] = True
                 app.processEvents()
                 if (
                     not window.selected

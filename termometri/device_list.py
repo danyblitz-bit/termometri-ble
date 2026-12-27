@@ -21,7 +21,7 @@ class Devices(QDialog):
         self.rows = QListWidget()
         layout.addWidget(self.rows)
         self.note = label(
-            "Rimuovere un sensore interrompe la raccolta e gli avvisi. Puoi ripristinarlo qui, con tutte le misure e le preferenze.",
+            "La rimozione sospende la raccolta e gli avvisi. Puoi ripristinare il termometro qui o da Termometri vicini, con nome, impostazioni e storico.",
             14,
             MUTED,
         )

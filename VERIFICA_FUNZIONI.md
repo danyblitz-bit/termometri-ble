@@ -1,6 +1,16 @@
-# Termometri BLE 2.4.0 · Confronto operativo con TempPro Sensor 4.6 build 96
+# Termometri BLE 2.4.1 · Confronto operativo con TempPro Sensor 4.6 build 96
 
-[Release 2.4.0 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+[Release 2.4.1 e allegati](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1) · [Avvio rapido](README.md#avvio-rapido) · [Guida](GUIDA.md)
+
+## Verifiche della versione 2.4.1
+
+| Controllo | Esito |
+|---|---|
+| Rimozione e ricerca | Su una copia del registro, un TP351S rimosso è ricomparso con il nome salvato dopo un annuncio Bluetooth reale. Fino alla conferma il suo registro è rimasto invariato. |
+| Ripristino e memoria | Dopo il clic su **Ripristina**, il download incrementale ha recuperato 159 campioni. Verificata la conservazione di tutte le 71.202 osservazioni precedenti, delle impostazioni e dei riferimenti temporali. |
+| Identità del sensore | Il test separa due indirizzi con lo stesso codice breve ed esclude il modello sbagliato e i dispositivi sostituiti nel registro della stanza. |
+| Interruzioni | Verificati annullamento, scadenza del segnale, richiesta in coda, trasferimento interrotto, riavvio e ripristino di un sensore solo in diretta. |
+| Integrità | Un errore simulato durante il ripristino lascia il sensore archiviato con le preferenze intatte. La selezione di altri dispositivi rimane indipendente. |
 
 ## Verifiche della versione 2.4.0
 

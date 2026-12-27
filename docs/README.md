@@ -1,12 +1,12 @@
-# Termometri BLE 2.4.0 · Documentazione per Windows
+# Termometri BLE 2.4.1 · Documentazione per Windows
 
-[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.0/Termometri-BLE-2.4.0-Windows-x64.exe) · [Release 2.4.0 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0)
+[Scarica l’eseguibile Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) · [Release 2.4.1 e impronte SHA-256](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1)
 
 | Per iniziare | Dove andare |
 |---|---|
 | Aprire l’app e collegare i termometri | [Avvio rapido](../README.md#avvio-rapido) |
 | Configurare avvisi, sincronizzazione e copie di sicurezza | [Guida all’uso](../GUIDA.md) |
-| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.4.0](../VERIFICA_FUNZIONI.md) |
+| Controllare compatibilità e prove su dispositivi reali | [Verifiche della versione 2.4.1](../VERIFICA_FUNZIONI.md) |
 | Ricostruire il programma dai sorgenti | [Compilazione per Windows](../packaging/windows/README.md) |
 
 ## Ricerca Bluetooth
@@ -15,9 +15,15 @@ Al primo avvio l’app cerca automaticamente i termometri vicini. Se ne usi già
 
 ![Ricerca Bluetooth con tre termometri vicini e due selezionati](ricerca.png)
 
+## Ripristino di un termometro
+
+Apri **+ Aggiungi** e attendi il segnale. Un termometro rimosso si riconosce dal nome salvato e dalla scritta **Rimosso · Storico conservato**. Nell’esempio, premi **Ripristina** accanto a **Terrazzo** per riattivare lo stesso registro, con il nome, le impostazioni e le misure già presenti. L’app richiederà al termometro i campioni mancanti ancora disponibili.
+
+![Termometro Terrazzo rilevato con il suo nome e il pulsante Ripristina](ripristino.png)
+
 ## Aggiornamenti su conferma
 
-La versione 2.4.0 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
+La versione 2.4.1 controlla all’avvio le release stabili di GitHub. Puoi anche scegliere **Strumenti → Cerca aggiornamenti…**. Con **Aggiorna e riavvia**, il programma scarica l’EXE, controlla il manifesto firmato e l’impronta del file ed esegue una prova di avvio. Il registro e le preferenze restano sul PC.
 
 ## Ripresa dopo lo standby
 
@@ -45,4 +51,4 @@ Fai clic su **Odd Studios** sotto i sensori per aprire la finestra dei contatti.
 
 ![Finestra dei contatti con logo Odd Studios, versione e indirizzo email](contatti.png)
 
-Le schermate sono state generate con Termometri BLE 2.4.0 usando esclusivamente dati dimostrativi.
+Le schermate sono state generate con Termometri BLE 2.4.1 usando esclusivamente dati dimostrativi.

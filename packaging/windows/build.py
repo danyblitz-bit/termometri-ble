@@ -193,6 +193,7 @@ def main():
             "VERIFICA_FUNZIONI.md",
             "docs/termometri-ble.png",
             "docs/ricerca.png",
+            "docs/ripristino.png",
             "docs/README.md",
             "docs/avvisi.png",
             "docs/contatti.png",

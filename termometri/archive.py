@@ -138,6 +138,19 @@ class Archive:
         self.last.update((s.address, s) for s in samples)
         self.refresh_views()
 
+    def restore(self, sample):
+        """Riattiva l’identità originale e conserva il cursore dello storico."""
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            if not self.register.can_restore(sample.address, sample.model):
+                return False
+            self.db.execute("DELETE FROM archived_sensors WHERE address=?", (sample.address,))
+            if sample.model in HISTORY_MODELS:
+                self.db.execute("INSERT OR IGNORE INTO history_enrollment VALUES (?)",
+                                (sample.address,))
+        self.refresh_views()
+        return True
+
     def synced_sensors(self):
         rows = self.db.execute(
             "SELECT address FROM sync_state UNION SELECT successor FROM replacements "

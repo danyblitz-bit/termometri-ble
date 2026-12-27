@@ -26,6 +26,15 @@ class Register:
     def archived(self):
         return {key for (key,) in self.db.execute("SELECT address FROM archived_sensors")}
 
+    def can_restore(self, address, model):
+        """Un predecessore della stanza resta escluso dalla ricerca."""
+        return self.db.execute(
+            "SELECT 1 FROM archived_sensors a JOIN devices d USING(address) "
+            "WHERE a.address=? AND d.model=? "
+            "AND NOT EXISTS (SELECT 1 FROM replacements WHERE previous=a.address)",
+            (address, model),
+        ).fetchone() is not None
+
     def archive_sensor(self, key, hide):
         with self.db:
             if hide:

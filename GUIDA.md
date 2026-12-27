@@ -1,25 +1,37 @@
-# Guida a Termometri BLE 2.4.0 per Windows
+# Guida a Termometri BLE 2.4.1 per Windows
 
-[Release 2.4.0](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.0) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
+[Release 2.4.1](https://github.com/danyblitz-bit/termometri-ble/releases/tag/v2.4.1) · [Presentazione e avvio rapido](README.md) · [Confronto e verifiche](VERIFICA_FUNZIONI.md)
 
 Lettore Windows per **TempPro TP350S e TP351S**. Richiede Bluetooth LE attivo sul PC per i termometri Bluetooth. Usa le trasmissioni periodiche dei sensori senza abbinamento o account.
 
 ## Usare l’eseguibile Windows
 
-Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.0/Termometri-BLE-2.4.0-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
+Scarica [Termometri BLE per Windows x64](https://github.com/danyblitz-bit/termometri-ble/releases/download/v2.4.1/Termometri-BLE-2.4.1-Windows-x64.exe) e apri il file con un doppio clic. Il primo avvio può richiedere qualche secondo perché il programma prepara i componenti in una cartella temporanea. Usa il Bluetooth del PC e lo stesso registro locale della versione avviata dai sorgenti.
 
 Se il programma è già aperto, un secondo avvio richiama la finestra esistente. Per conservare una copia del registro usa **Registro → Salva una copia di tutti i registri**.
 
 ## Aggiungere i termometri via Bluetooth
 
-1. Attiva il Bluetooth del PC e accendi i termometri. Al primo utilizzo si apre **Termometri vicini**. Con sensori già presenti, scegli **+ Aggiungi** in alto oppure **Strumenti → Aggiungi termometri…**. Il numero sul pulsante indica quanti nuovi sensori sono stati rilevati.
+1. Attiva il Bluetooth del PC e accendi i termometri. Al primo utilizzo si apre **Termometri vicini**. Con sensori già presenti, scegli **+ Aggiungi** in alto oppure **Strumenti → Aggiungi termometri…**. Il numero sul pulsante comprende i nuovi sensori rilevati e quelli che puoi ripristinare.
 2. Attendi il primo segnale. La ricerca è continua. Confronta modello, codice breve, temperatura e umidità con il display. Se hai due termometri uguali, avvicinane uno al PC e controlla la potenza del segnale. Passa il puntatore sulla scheda per vedere l’indirizzo Bluetooth.
 3. Spunta una o più schede e premi **Aggiungi**. Il numero tra parentesi indica quanti termometri hai scelto. **Con storico** indica che l’app può richiedere la memoria. **Solo diretta** indica che l’app registra le misure ricevute dal PC.
 4. Per i modelli con storico il primo download parte automaticamente, un dispositivo alla volta. Se il segnale non è più recente, la scheda resta in attesa del prossimo annuncio. La scelta rimane memorizzata anche se chiudi il programma prima della fine del download.
 
 Per i nuovi dispositivi l’anteprima resta in memoria durante la ricerca. Fino alla conferma l’app non scrive nel registro, non genera avvisi e non avvia connessioni con quei sensori. Gli altri termometri continuano a registrare. Un risultato scompare dopo 90 secondi senza segnale. Puoi usare **Riavvia scansione** per ripartire con un elenco vuoto. Il QR è facoltativo.
 
-I termometri già in elenco restano disponibili dopo l’aggiornamento. Per recuperare un dispositivo rimosso usa **Strumenti → Gestisci termometri… → Ripristina**. Per le sostituzioni usa **Registro**.
+I termometri già in elenco restano disponibili dopo l’aggiornamento.
+
+## Ripristinare un termometro rimosso
+
+**Strumenti → Gestisci termometri… → Rimuovi dalla lista** sospende la raccolta e gli avvisi. Il registro, il nome e le preferenze rimangono sul PC.
+
+1. Accendi il termometro e scegli **+ Aggiungi**. Se hai rimosso l’ultimo dispositivo, **Termometri vicini** è già aperto.
+2. Attendi il prossimo segnale Bluetooth. Cerca il nome salvato e la dicitura **Rimosso · Storico conservato**. Un dispositivo nuovo ha invece una casella da spuntare.
+3. Premi **Ripristina** sulla scheda. Ritrovi le misure, i limiti e le opzioni degli avvisi. La sola comparsa nella ricerca lascia la raccolta sospesa.
+
+Il riconoscimento usa l’indirizzo Bluetooth completo, l’eventuale canale e il modello. Se il termometro ha una memoria compatibile, l’app recupera i campioni ancora disponibili dall’ultima sincronizzazione. Se il segnale si è interrotto, attende il prossimo annuncio. Le variazioni trasmesse solo in diretta durante l’assenza non sono recuperabili.
+
+Puoi anche usare **Strumenti → Gestisci termometri… → Ripristina** senza attendere il segnale. La sostituzione di un dispositivo nel **Registro** resta un’operazione distinta. Il vecchio termometro sostituito rimane escluso dalla ricerca per preservare la continuità dello storico della stanza.
 
 ## Controllare e installare un aggiornamento
 

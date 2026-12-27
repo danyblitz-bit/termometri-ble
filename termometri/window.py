@@ -323,7 +323,7 @@ class Window(QMainWindow,ToolsMenu):
     def hear(self, sample):
         """Soltanto il ricevitore BLE alimenta la ricerca, prima del registro."""
         key = sample.address
-        if self.closing or key in self.retired:
+        if self.closing:
             return
         if key in self.samples:
             self.observe(sample)
@@ -331,10 +331,38 @@ class Window(QMainWindow,ToolsMenu):
         now = int(time())
         if not isinstance(sample.rssi, int) or not -2 <= now - sample.at <= FRESH_SECONDS:
             return
+        if key in self.retired:
+            if key not in self.archive.last or not self.archive.register.can_restore(key, sample.model):
+                self.nearby.items.pop(key, None)
+                self.refresh_search()
+                return
         self.nearby.record(sample, now)
-        if key in self.qr_pending:
+        if key in self.qr_pending and key not in self.retired:
             self.add_qr(key)
         self.refresh_search()
+
+    def restore_nearby(self, key):
+        """Il segnale consente l'anteprima. Solo Ripristina riattiva il registro."""
+        self.nearby.expire(int(time()))
+        sensor = self.nearby.items.get(key)
+        if (self.closing or sensor is None or key not in self.retired
+                or key in self.samples or key not in self.archive.last):
+            return False
+        try:
+            if not self.archive.restore(sensor):
+                return False
+        except sqlite3.Error:
+            logging.exception("Ripristino del termometro")
+            return False
+        checked = self.empty.checked()
+        self.retired.discard(key)
+        self._activate_nearby([sensor])
+        if checked:
+            self.show_search()
+            for other in checked:
+                if other in self.empty.rows:
+                    self.empty.rows[other].setChecked(True)
+        return True
 
     def enroll_nearby(self, keys):
         self.nearby.expire(int(time()))
@@ -348,25 +376,28 @@ class Window(QMainWindow,ToolsMenu):
         except sqlite3.Error:
             logging.exception("Registrazione dei termometri")
             return False
+        self._activate_nearby(chosen)
+        return True
+
+    def _activate_nearby(self, chosen):
         for sensor in chosen:
             key = sensor.address
             self.qr_pending.discard(key)
             # La scelta resta valida se il segnale non è più abbastanza recente
             # per stabilire una connessione. Mostra la scheda in attesa.
-            self.samples[key] = sensor
-            self.add_tile(sensor)
-            self.observe(sensor)
+            self.samples[key] = self.archive.last[key]
+            self.add_tile(self.samples[key])
+            if int(time()) - sensor.at <= FRESH_SECONDS:
+                self.observe(sensor)
         self.config.setValue("qr_wait", sorted(self.qr_pending))
         self.select(chosen[0].address)
         for sensor in chosen:
             if sensor.model in HISTORY_MODELS:
-                self.recovery.unavailable(sensor, True)
-                if sensor.address in self.live and int(time()) - sensor.at <= FRESH_SECONDS:
-                    self.recovery.observe(sensor)
+                ready = sensor.address in self.live and int(time()) - sensor.at <= FRESH_SECONDS
+                self.recovery.schedule(sensor, ready=ready)
         self.recover_if_ready()
         if self.batch is None and self.recovery.pending:
             self.footer.setText(self.recovery.message().lstrip(" ·"))
-        return True
 
     def add_tile(self, sample):
         key = sample.address
